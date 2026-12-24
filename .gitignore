@@ -1,0 +1,19 @@
+# repo is public: keep the Firebase API key out of it
+google-services.json
+
+# Unreal generated files
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+*.sln
+
+# secrets and local tools
+.env
+.env.*
+*.keystore
+.mcp.json
+__pycache__/
+.pytest_cache/
+*.blend1
