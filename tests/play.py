@@ -262,12 +262,16 @@ def animals():
 def cars():
     c, w = pc(), will()
     seen = {}
+    flat_road = lambda x, y: all(abs(ground((x + d + 3) * 100, (-y + s) * 100) - ground((x + d) * 100, (-y + s) * 100)) < 25 for d in range(-3, 100, 3) for s in (-1, 0, 1))
+    x, y = next((x, y) for x in range(-600, 500, 12) for y in (316.4, 320.8) if flat_road(x, y))      # a hundred free metres of Main Street
+    say("drives from", x, y)
+    put_will(x, y - 6)
+    yield 2
     names = {"BP_family_C": "family", "BP_utility_C": "utility", "BP_sedan_C": "sedan", "BP_pickup_C": "pickup"}
     for car in G.get_all_actors_of_class(world(), unreal.load_class(None, "/Game/VehicleTemplate/Blueprints/BP_VehicleAdvPawnBase.BP_VehicleAdvPawnBase_C")):
         n = names.get(car.get_class().get_name())
         if not n:
             continue
-        x, y = -330, 318.6 - 2.2
         car.set_actor_location_and_rotation(V(x * 100, -y * 100, ground(x * 100, -y * 100) + 70), unreal.Rotator(0, 0, 0), False, True)
         yield 1.2
         w.set_actor_location(V(x * 100, -y * 100 - 230, ground(x * 100, -y * 100 - 230) + 100), False, True)
@@ -309,8 +313,10 @@ def cars():
             yield 0.2
         m.set_steering_input(0.0)
         m.set_throttle_input(0.0)
-        m.set_brake_input(1.0)
-        yield 1.2
+        t = time.time()
+        while abs(m.get_forward_speed()) > 60 and time.time() - t < 6:   # nobody gets out of a rolling car
+            m.set_brake_input(1.0)
+            yield 0
         m.set_brake_input(0.0)
         up = car.get_actor_up_vector().z
         seen[n] = lean
@@ -340,6 +346,20 @@ def script():
 _m = re.search(r"-Play=([\w,]+)", L.get_command_line())
 NAMES = (_m[1] if _m else os.environ.get("PLAY", "menu,body,swim,people,animals,cars")).split(",")
 S = dict(it=None, at=time.time() + 4)
+_saved = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir())
+KEEP = {f: open(f, "rb").read() if os.path.exists(f) else None for f in (_saved + "SaveGames/TheLast365.sav", _saved + "Config/WindowsEditor/GameUserSettings.ini")}
+
+
+def leave():
+    """the player's own saved game and settings come back as they were"""
+    say("DONE")
+    for f, b in KEEP.items():
+        if b is not None:
+            open(f, "wb").write(b)
+        elif os.path.exists(f):
+            os.remove(f)
+    unreal.unregister_slate_post_tick_callback(H)
+    L.execute_console_command(world(), "quit")
 
 
 def tick(dt):
@@ -350,14 +370,10 @@ def tick(dt):
         S["it"] = S["it"] or script()
         S["at"] = now + next(S["it"])
     except StopIteration:
-        say("DONE")
-        unreal.unregister_slate_post_tick_callback(H)
-        L.execute_console_command(world(), "quit")
+        leave()
     except Exception as e:
         say("BAD", repr(e)[:400])
-        say("DONE")
-        unreal.unregister_slate_post_tick_callback(H)
-        L.execute_console_command(world(), "quit")
+        leave()
 
 
 H = unreal.register_slate_post_tick_callback(tick)

@@ -7,6 +7,8 @@ Will Tolliver has one year before his whole town turns. He works, builds and pre
 **Status:** the world is playable: the whole town of Pinehollow, its people and animals, driving, swimming, day and night, three key days. Missions, dialogue, sound and cutscenes are not built yet.
 
 ## Play
+**Double-click `Play.bat`.** On a second PC run `Setup.bat` once first (see "Setup for a second PC").
+
 Paste this into PowerShell:
 ```
 & "C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" "C:\Users\swapn\The Last 365\TheLast365.uproject" -game -fullscreen -ResX=1920 -ResY=1080
@@ -32,7 +34,7 @@ If it stutters on a weak PC, choose Low in Settings.
 ## Setup for a second PC
 1. Install **Unreal Engine 5.8.4** from the Epic Games Launcher. Everyone must use the same version.
 2. Install [Git LFS](https://git-lfs.com), run `git lfs install` once, then clone.
-3. Some files may not be in a public repository or are too big for it. Make them once, in this order, with Python 3 and `pip install pillow`:
+3. Some files may not be in a public repository or are too big for it. Install Python 3 and double-click **`Setup.bat`**. It runs these steps:
 ```
 python tools/unreal/get_engine_content.py        # Epic's template content, copied from your own Unreal
 python tools/unreal/get_people.py                # people, about 1.9 GB download
@@ -41,7 +43,7 @@ python tools/unreal/run.py people bodies,clips,turned,moves    # about ten minut
 python tools/unreal/run.py animals limp          # makes the bodies able to fall limp
 python tools/unreal/run.py game cars,will,clock,people,animals,control,level
 ```
-4. Open `TheLast365.uproject`, or play with the command above.
+4. Open `TheLast365.uproject`, or double-click `Play.bat`.
 
 Building the town itself again from Blender is described in [ARCHITECTURE.md](ARCHITECTURE.md).
 

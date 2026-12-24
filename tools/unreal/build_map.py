@@ -176,6 +176,11 @@ def finish_mesh(nm, info):
         key = safe(str(s.material_slot_name))
         m.set_material(i, mat(slots.get(key, key)) if not nm.startswith("Far_") else unreal.load_asset(f"{Mt.MAT}/Instances/MI_Far"))
     kind, tris = kind_of(nm, info), info["tris"]
+    if kind == "ground":                                               # textures run in world metres here: short numbers turn to stripes far from the middle
+        E3 = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+        o = E3.get_lod_build_settings(m, 0)
+        o.set_editor_property("use_full_precision_u_vs", True)
+        E3.set_lod_build_settings(m, 0, o)
     levels = {"tree": [(1, 1), (.2, .25)], "plant": [(1, 1), (.4, .20), (.15, .06)], "building": [(1, 1), (.40, .40), (.12, .15), (.03, .05)],
               "prop": [(1, 1), (.35, .20), (.08, .06)], "ground": [(1, 1)]}[kind]
     if tris > 9000 and kind == "prop":                                 # cars and big boulders

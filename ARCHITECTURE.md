@@ -91,7 +91,20 @@ A view for `tour` is `[name, x, y, metres above ground, direction, tilt, lens, "
 - The repo is public: anything committed can be downloaded by anyone.
 
 ## Frame rate
-Measured numbers follow in the next commit.
+Measured on 24 December 2026 on the baseline PC, 1920 x 1080 output, frames per second averaged per view. The goal of 90 is **not** reached.
+
+| View | Low | Medium |
+|---|---|---|
+| Will's home | 58 | 47 |
+| Main Street, night | 65 | 52 |
+| Main Street, noon | 63 | 47 |
+| Tunnel road | 78 | 59 |
+| Forest | 63 | 47 |
+| Cow pasture | 66 | 52 |
+| Will's pen | 69 | 53 |
+| Lake | 58 | 56 |
+
+High is not in the table because it was not measured cleanly. Next steps: thin out the heavy models below, merge small props into fewer draw calls, fewer shadow casters. The game sets the preset itself at start, so choose it in `GameUserSettings.ini` or in the menu before measuring, not with a console command.
 
 ## Known soft spots and open items
 - **Frame rate** is below the 90 FPS goal on the baseline PC. See "Frame rate" for the measured numbers and what to try next.

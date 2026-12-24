@@ -441,7 +441,7 @@ def instance(name, parent, scalars=(), vectors=(), textures=()):
         E.set_material_instance_vector_parameter_value(mi, k, unreal.LinearColor(*[max(0.0, float(x)) for x in v[:3]], 1))
     for k, v in dict(textures).items():
         E.set_material_instance_texture_parameter_value(mi, k, A.load_asset(texture(v)))
-    A.save_loaded_asset(mi)
+    A.save_loaded_asset(mi, False)                                     # a changed parent alone does not count as a change
     return mi
 
 
@@ -456,7 +456,9 @@ def instances(recipes, made, asphalt):
     out = {}
     for name, r in recipes.items():
         k = r["kind"]
-        if name.startswith(("V_paint", "car_", "car2_")) and k == "flat":
+        if name == "ground":                                           # slides and cut banks at the edge of the map: first, because their recipe says "flat"
+            out[name] = instance(name, made["far"])
+        elif name.startswith(("V_paint", "car_", "car2_")) and k == "flat":
             out[name] = instance(name, made["carpaint"], dict(Metal=.30 if max(r["colour"]) < .55 else .05), dict(Colour=r["colour"]))
         elif k == "detail":
             out[name] = instance(name, made["detail"])
@@ -482,8 +484,6 @@ def instances(recipes, made, asphalt):
             out[name] = instance(name, made["paint"], dict(Indoor=float(name == "flat_in")))
         elif k == "glass":
             out[name] = instance(name, made["glass"], dict(Opacity=.10 if name == "clear_glass" else .34))
-        elif name == "ground":                                         # slides and cut banks at the edge of the map wear the same ground as the land
-            out[name] = instance(name, made["far"])
         elif name in CUSTOM:
             kind, sc = CUSTOM[name]
             ex = dict(vectors=dict(Tint=asphalt["tint"]), textures=dict(Base=asphalt["diff"], Normal=asphalt["nor"])) if kind == "road" else {}
