@@ -33,8 +33,8 @@ assets/people/
 /Content/VehicleTemplate/
 /Content/Vehicles/
 
-# too big for the repo or built on Epic's files: README "Setup for a second PC" makes them again
-/Content/Pinehollow/People/
+# copies of Epic's own template files with our changes in them: README "Setup for a second PC" makes them again
+/Content/Pinehollow/People/BS_*
 /Content/Pinehollow/Cars/BP_*
 /Content/Pinehollow/Cars/W_*
 /Content/Pinehollow/Logic/IMC_Drive.uasset
