@@ -93,21 +93,22 @@ A view for `tour` is `[name, x, y, metres above ground, direction, tilt, lens, "
 ## Frame rate
 Measured on 24 December 2026 on the baseline PC, 1920 x 1080 output, frames per second averaged per view. The goal of 90 is **not** reached.
 
-| View | Low | Medium |
-|---|---|---|
-| Will's home | 58 | 47 |
-| Main Street, night | 65 | 52 |
-| Main Street, noon | 63 | 47 |
-| Tunnel road | 78 | 59 |
-| Forest | 63 | 47 |
-| Cow pasture | 66 | 52 |
-| Will's pen | 69 | 53 |
-| Lake | 58 | 56 |
+| View | Low | Medium | High |
+|---|---|---|---|
+| Will's home | 58 | 47 | 43 |
+| Main Street, night | 65 | 52 | 47 |
+| Main Street, noon | 63 | 47 | 49 |
+| Tunnel road | 78 | 59 | 50 |
+| Forest | 63 | 47 | 40 |
+| Cow pasture | 66 | 52 | 42 |
+| Will's pen | 69 | 53 | 42 |
+| Lake | 58 | 56 | 45 |
 
-High is not in the table because it was not measured cleanly. Next steps: thin out the heavy models below, merge small props into fewer draw calls, fewer shadow casters. The game sets the preset itself at start, so choose it in `GameUserSettings.ini` or in the menu before measuring, not with a console command.
+Next steps: thin out the heavy models below, merge small props into fewer draw calls, fewer shadow casters. The game sets the preset itself at start, so choose it in `GameUserSettings.ini` or in the menu before measuring, not with a console command.
 
 ## Known soft spots and open items
 - **Frame rate** is below the 90 FPS goal on the baseline PC. See "Frame rate" for the measured numbers and what to try next.
+- **Golden spikes** stand in the sky behind the west end of Main Street on High (seen from map position -330, 316, looking east, far left). Cause not looked for yet.
 - **Heavy models** still to thin out: hospital 112,658 triangles, tanker and semi truck 54,000 each, school 45,850, bus 27,000.
 - **Car physics** is Unreal's Chaos vehicle physics tuned per vehicle in the `FEEL` table of `build_game.py`, not an engine of our own: that needs C++.
 - **Evenings are quiet:** nearly everybody is indoors after about 19:00, so Main Street is empty then, also on Day 365.
