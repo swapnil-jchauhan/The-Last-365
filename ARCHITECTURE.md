@@ -71,7 +71,7 @@ A view for `tour` is `[name, x, y, metres above ground, direction, tilt, lens, "
 | `tools/unreal/{build_map,mats}.py` | Map import, all materials |
 | `tools/unreal/{build_people,build_animals,build_game}.py` | Bodies, movements, all game logic |
 | `tools/unreal/{run,tour,ue}.py` | Run a job, measure and photograph the game, talk to an open editor |
-| `tools/unreal/{get_engine_content,get_people,gen_turned}.py` | Fetch what may not be or is not in git, paint the infected |
+| `tools/unreal/{get_engine_content,get_people,gen_turned}.py` | Copy Epic's own template files (may not be in git; `Setup.bat` does it), fetch the raw people, paint the infected |
 | `tests/` | Live test harness, cases and failure log |
 
 ## Durable facts

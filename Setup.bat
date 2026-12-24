@@ -1,17 +1,17 @@
 @echo off
-rem Run once on a second PC, after cloning with Git LFS. Makes the files that may not be in a public repository.
+rem Run once after cloning with Git LFS. Everything is in the repository except Epic's own template files,
+rem which may not be published: this copies them from your own Unreal 5.8.4 and builds our cars, Will and controls on them.
 cd /d "%~dp0"
-python -m pip install pillow || goto bad
-python tools/unreal/get_engine_content.py || goto bad
-python tools/unreal/get_people.py || goto bad
-python tools/unreal/gen_turned.py || goto bad
-python tools/unreal/run.py people bodies,clips,turned,moves || goto bad
-python tools/unreal/run.py animals limp || goto bad
-python tools/unreal/run.py game cars,will,clock,people,animals,control,level || goto bad
+if not defined UE_ROOT set "UE_ROOT=C:\Program Files\Epic Games\UE_5.8"
+set "PY=%UE_ROOT%\Engine\Binaries\ThirdParty\Python3\Win64\python.exe"
+if not exist "%PY%" echo Unreal Engine 5.8 was not found in "%UE_ROOT%". & goto bad
+"%PY%" tools\unreal\get_engine_content.py || goto bad
+"%PY%" tools\unreal\run.py game cars,will,control || goto bad
+if not exist "Content\Pinehollow\Logic\BP_Game.uasset" goto bad
 echo Done. Double-click Play.bat.
-pause
+if not defined QUIET pause
 exit /b 0
 :bad
-echo A step failed. Its messages are above; logs are in the Saved folder.
-pause
+echo Setup did not finish. The log is Saved\run_game.log
+if not defined QUIET pause
 exit /b 1

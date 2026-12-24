@@ -33,17 +33,9 @@ If it stutters on a weak PC, choose Low in Settings.
 
 ## Setup for a second PC
 1. Install **Unreal Engine 5.8.4** from the Epic Games Launcher. Everyone must use the same version.
-2. Install [Git LFS](https://git-lfs.com), run `git lfs install` once, then clone.
-3. Some files may not be in a public repository or are too big for it. Install Python 3 and double-click **`Setup.bat`**. It runs these steps:
-```
-python tools/unreal/get_engine_content.py        # Epic's template content, copied from your own Unreal
-python tools/unreal/get_people.py                # people, about 1.9 GB download
-python tools/unreal/gen_turned.py                # their infected versions
-python tools/unreal/run.py people bodies,clips,turned,moves    # about ten minutes
-python tools/unreal/run.py animals limp          # makes the bodies able to fall limp
-python tools/unreal/run.py game cars,will,clock,people,animals,control,level
-```
-4. Open `TheLast365.uproject`, or double-click `Play.bat`.
+2. Install [Git LFS](https://git-lfs.com), run `git lfs install` once, then clone. The download is about 1.5 GB. Do not use GitHub's "Download ZIP".
+3. Double-click **`Setup.bat`** once. The town, people, animals, cars and all sources are in the repository. Only Epic's own template files may not be published, so this copies them from your own Unreal and builds our cars, Will and controls on them.
+4. Double-click **`Play.bat`** to play, or open `TheLast365.uproject` to work on it.
 
 Building the town itself again from Blender is described in [ARCHITECTURE.md](ARCHITECTURE.md).
 

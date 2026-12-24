@@ -21,7 +21,7 @@ Swapnil's Claude subscription ends on 25 December 2026. He continues with ChatGP
 - **Test it:** `tests/play.py` plays the game by itself; see `ARCHITECTURE.md` "Commands".
 - **Lessons that cost time** are in `ARCHITECTURE.md` under "Durable facts": casts in Blueprint text, water collision, one Unreal at a time.
 - **Not done:** sound, dialogue, missions, cutscenes, other traffic, June and the other story characters as playable scenes. Swapnil wants those next, after he has looked at the world.
-- **Playing:** `Play.bat`. A second PC runs `Setup.bat` once, because people and Epic content are not in the public repo. `Setup.bat` was never run on a second PC.
+- **Playing:** `Play.bat`. A second PC runs `Setup.bat` once, only for Epic's own template files, which may not be published. Everything else, people and Blender sources included, is in the repo.
 - **Live suite:** 3 of 3 passed, see `tests/TEST_FAILURE_LOG.md`.
 - **Not tested:** a real controller, a second PC, the Epic preset, a whole day played by hand, a packaged .exe.
 - **Below the goal:** frame rate. Measured numbers and next steps are in `ARCHITECTURE.md` under "Frame rate".
