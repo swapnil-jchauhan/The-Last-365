@@ -20,6 +20,7 @@ FILES = dict(map="build_map.py", people="build_people.py", animals="build_animal
 def main(job, what):
     env = dict(os.environ, STEPS=what, PARTS=what)
     args = [UE, os.path.join(ROOT, "TheLast365.uproject")]
+    script = f"{HERE}/{FILES.get(job)}".replace("\\", "/")                  # Unreal reads \\t and \\7 in a path as special signs
     if job == "tour":
         out = os.path.join(ROOT, "Saved", "tour")
         os.makedirs(out, exist_ok=True)
@@ -27,9 +28,9 @@ def main(job, what):
         tour = os.path.join(HERE, "tour.py").replace("\\", "/")
         args += ["/Game/Pinehollow/Maps/Pinehollow", "-game", "-windowed", "-ResX=1920", "-ResY=1080", "-novsync", f"-ExecCmds=py {tour}"]
     elif job == "game":                                                # Blueprints can only be written in the real editor, not in the command-line one
-        args += [f"-ExecutePythonScript={os.path.join(HERE, FILES[job])}", "-NoSound"]
+        args += [f"-ExecutePythonScript={script}", "-NoSound"]
     else:
-        args += ["-run=pythonscript", f"-script={os.path.join(HERE, FILES[job])}", "-AllowCommandletRendering"]
+        args += ["-run=pythonscript", f"-script={script}", "-AllowCommandletRendering"]
     log = os.path.join(ROOT, "Saved", f"run_{job}.log")
     os.makedirs(os.path.dirname(log), exist_ok=True)
     with open(log, "wb") as f:
