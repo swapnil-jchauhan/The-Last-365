@@ -4,7 +4,7 @@
 > *"Write down today's date. No, on something you won't lose."*
 > Dr. Leena Varghese, Day 0
 
-**Status:** story draft 1, 24 December 2026. Contains every spoiler.
+**Status:** story draft 2, 24 December 2026. Contains every spoiler.
 **Companion document:** the original design report covers systems (jobs, building, farming, survivors). Where the two disagree, this document wins on story.
 
 ---
@@ -47,6 +47,9 @@
 | Will's infection | He catches it on a mission during the year. Neither he nor the player realises. It is revealed later, in a flashback that replays the player's own choice |
 | The antagonist | The sheriff: loved, brave and certain |
 | The year's length | About 6 to 8 hours, 24 key days, plus optional workdays |
+| How long a day lasts | A played day is 15 real minutes. 24 key days is about 6 hours, and every optional workday adds 15 minutes |
+| Why he needs the cure | June is scratched as the outbreak begins. Her own blood slows it, but does not stop it |
+| The race | Reach infected neighbours before the sheriff burns them. Once cured, they can join the base |
 | The dogs | Never die at random. One scripted chapter |
 | Good ending | The cure works. June knows, and forgives him. Both live. The town slowly comes back and the world stays open |
 | Middle ending | The cure works. Will dies saving June. You play a last chapter as grown-up June |
@@ -65,11 +68,11 @@ On a storm call at a lakeside research station, Will meets a scientist who has j
 
 Nobody believes them. So Will takes extra shifts, buys timber and wire, and turns a farmhouse into a fortress while pretending to June that he has taken up a hobby. The year is the best of his life. That is the cruelty of it.
 
-Day 365 comes. The town turns between one breath and the next.
+Day 365 comes. The town turns between one breath and the next. By morning June has a scratch on her hand, from someone who only wanted to walk her to school, because of one thing Will did not check. In anyone else it would take two days. Her blood is fighting it. That buys months, not years.
 
 But the turned do not simply rage. They go to work. The postman walks his route. The diner owner pours from an empty pot. People call them **Regulars**, because they keep coming back. They only kill when something breaks their routine. Will slowly understands that they are still in there, and that he has been killing his neighbours.
 
-He finds Leena and her team, brings them inside his walls, and they start on a cure. Against them stands Sheriff Roy Amberson, who saved two hundred people and keeps them safe by burning Regulars. He also knows what Will signed.
+He finds Leena and her team, brings them inside his walls, and they start on a cure. Against them stands Sheriff Roy Amberson, who saved two hundred people and is certain there will never be a cure. He is clearing the town street by street, and Will has to reach his neighbours first. The sheriff also knows what Will signed. If he learns about June's hand, he will come for her too.
 
 Then Leena tests Will's blood. One day last summer, on a mission the player chose how to finish, Will was exposed. His own 365 days end on **Day 483**.
 
@@ -105,8 +108,11 @@ The story only works if these never bend.
 | Awake, people keep their routines | They are **Regulars**. Break the routine, or make a sudden loud noise, and they attack |
 | People far from home have no routine | They are **Strays**. They wander, gather and follow light and sound. Strays are the waves that hit the fortress |
 | A bite is dangerous, not magic | A bite becomes a lethal fever. It does not start the 365-day count |
+| A scratch is a slower bite | A smaller dose, but in almost everyone the fever still wins within two days |
+| June is the exception | Her white blood cells recognise it and keep pushing it back. She is **not immune** and her blood is **not the cure**. It slows the infection to months and shows Leena where to look |
 | **The Hold** delays waking | A drug Leena can make in tiny amounts. One dose buys about a week. Nine doses exist |
-| The cure needs the living | It can only be made from the blood of Regulars who still remember. The dead are no use to anyone |
+| The Hold is no use to June | It does the job her own blood is already doing |
+| The cure needs the living | It can only be finished with the blood of Regulars who still remember. The dead are no use to anyone |
 
 **Kinds of infected**
 
@@ -133,6 +139,8 @@ Line worker for Pinehollow Electric. Dry, patient, better with his hands than wi
 ### June Marsh, 12, turning 13 on Day 248
 Repairs old radios. Keeps a logbook of every station she has ever heard. Asks questions at the worst moments. Calls him Will, never Dad, and once, by accident, almost. She is not a parcel to be carried: she runs the radio room, spots lies quickly, and is usually the bravest person in the building.
 
+From Day 366 she wears one of Danny's work gloves on her right hand, and tells people it is for the cold.
+
 **She wants** to know exactly what happened to her father. She has written to the company four times.
 
 ### Danny Marsh, 39 when he died
@@ -141,7 +149,7 @@ Loud, generous, always late. We meet him for eleven minutes and must miss him fo
 ### Sheriff Roy Amberson, 58
 Coached half the town. Drives drunks home himself. He wrote the report on Danny's death, understood what had happened, and left Will's name out. "I did you a kindness, Will. Don't make me regret the paperwork."
 
-After Day 365 he gathers two hundred people in the school and keeps them alive. He burns Regulars, clears streets and sleeps three hours a night. In the holding cells under the station is his wife, **Jeanie**, a Regular, who folds the same towel all day. He has never told anyone. He cannot burn her, and he cannot forgive himself for the others.
+After Day 365 he gathers two hundred people in the school and keeps them alive. He burns Regulars, clears streets and sleeps three hours a night. He is not a villain. He is trying to protect the same people Will is, and he has decided that hope is what gets them killed. In the holding cells under the station is his wife, **Jeanie**, a Regular, who folds the same towel all day. He has never told anyone. He cannot burn her, and he cannot forgive himself for the others.
 
 ### Dr. Leena Varghese, 49
 Parasitologist, raised in Kochi, twenty years in America. Exact, impatient, funny when exhausted. She spent a year being called a crank and was right. She carries the name of the colleague she lost, and she will ask Will to do things that are wrong for reasons that are right.
@@ -179,6 +187,20 @@ A fictional American mountain town of about 25 square kilometres: 5 km by 5 km. 
 | **The ridge** (new, west and north) | The transmission line: fourteen towers above the forest. **Tower Fourteen** can be seen from almost everywhere |
 
 **Tower Fourteen is the compass of the game.** It is where Danny died, how the player finds their way home, and where two of the three endings are decided.
+
+### Why nobody can leave
+The edge of the map is always something real. There are no invisible walls.
+
+| Way out | What blocks it |
+|---|---|
+| All around the valley | Steep forested mountains and bare cliffs |
+| North road | A landslide, from the storm on Day 0. Never cleared |
+| Lake road, west | The hillside came down over the road in the same storm |
+| West highway | A second slide past the river bridge, in the cloudburst on Day 118 |
+| South highway | Open only to freight during the year, with a barrier and a queue. After Day 365: an army roadblock and a mile of abandoned cars |
+| East highway | A road tunnel. After Day 365 it has collapsed |
+| Railway, east | A derailed freight train jammed in the cutting |
+| The river | A gorge with rapids to the north, a log jam and falls to the south |
 
 **Climbing towers opens the map.** Each of the fourteen towers can be repaired. Doing so lights a piece of the town, reconnects June's radio, and reveals that area. Lights also draw Strays. Every tower is a gift and a risk.
 
@@ -244,6 +266,7 @@ He tries everything else first, and the player does it with him. The sheriff lau
 ### How the year plays
 - **24 key days** carry the story. Seasons turn between them.
 - **Workdays** are optional: line repair, deliveries, garage work, hardware runs. Each is a small job with people in it. Money buys timber, wire, seed, fuel, a generator, water storage.
+- **A day lasts 15 real minutes**, from first light to supper. The 24 key days are about 6 hours together. Optional workdays are the same length. The days between pass in short seasonal scenes, so nobody has to sit through 365 of them.
 - **Every evening ends at the kitchen table.** What you built, what you missed, what June noticed.
 - **You cannot do everything.** Each key day offers more than fits into it. An extra shift is a wall panel. It is also a missed school concert.
 
@@ -309,9 +332,26 @@ Midnight. One by one, on the radio, voices stop in the middle of a word. Eleven 
 
 Then, down in the valley, porch lights begin to go on. It is time for the early shift, and Pinehollow is getting up for work.
 
+### The closing list
+Before midnight Will works through a list of eleven things to lock, on a clipboard, with a pen on a string. There is time to check ten. The player ticks the eleventh without looking, whichever one it is, and the game says nothing.
+
+At 7:40 in the morning, somebody comes in through it.
+
+It is **Mr. Halvorsen**, who has walked June from the farm gate to the school bus every morning for two years. He is not hunting. He holds out his hand for hers, because it is time to go. June, half asleep, takes it. Then she sees his face and pulls away, and that breaks the routine.
+
+It is a very small scratch.
+
+> **JUNE:** It's fine. It's *fine*, it doesn't even hurt.
+> **WILL:** Let me see it.
+> **JUNE:** You said you checked.
+
+He has signed for something he did not test, again, and again it is a Marsh who pays. By Day 368 she should be dead. She has a slight temperature, and wants to know if there are any peaches.
+
 ---
 
 ## 10. Part Two: The Regulars (Day 366 to Day 430)
+
+**What drives him now:** find Leena, find a cure, before June's hand becomes June. She drops things. She loses the end of a sentence. Once, she sets the table for Danny. Each sign is small, and each one is worse than the last.
 
 The world opens completely. Will is forty-three, armed with a line tool and a hunting rifle he dislikes, and the town he spent a year memorising is the most dangerous place on earth.
 
@@ -321,7 +361,7 @@ The first trips out. Will kills three people whose names he knows. The player ge
 On Day 372 he hides behind a hedge from Earl Pruitt, the postman. Earl stops, opens a gate, puts a letter in a box, closes the gate behind him, and walks on. **Earl always closes the gate.**
 
 ### Chapter 2. Distress (Days 373 to 385)
-June's radio finds survivors. She logs each voice, position and hour. There are more voices than there are days, and some of them will stop. Some places, like the old motel, have nobody calling, and somebody in them.
+June's radio finds survivors, and Will goes down into the ruined town to look for people who can help. She logs each voice, position and hour. There are more voices than there are days, and some of them will stop. Some places, like the old motel, have nobody calling, and somebody in them.
 
 People brought home can be put to work: mechanic, electrician, farmer, cook, medic, lookout. They have opinions about each other, and about Will.
 
@@ -330,12 +370,20 @@ The first **wave** hits on Day 380: Strays from the highway, hundreds, drawn by 
 ### Chapter 3. The Schoolhouse (Days 386 to 392)
 Two hundred people behind a chain fence. Hot soup, a roster, children playing. The sheriff embraces Will, apologises in front of everyone for not listening, and offers him a place. It is sincere.
 
+The sheriff notices the glove. He asks June, pleasantly, if her hand is cold.
+
 Behind the gymnasium is the pit where they burn Regulars. Will knows the shoes.
 
 > **AMBERSON:** I know who she was. I taught her to drive. You want to tell me it's a sin, get in line behind me.
 
 ### Chapter 4. The Station (Days 393 to 401)
 A signal in Leena's own shorthand: she and her team are alive, trapped at the research station with a storm coming in. Will goes back to where it started.
+
+Leena looks at June's blood for a long time.
+
+> **LEENA:** Her white cells know what it is. They aren't winning. But they are *arguing* with it, and I have never seen anything argue with it before.
+> **WILL:** So you can fix it.
+> **LEENA:** I can start. She shows me where the lock is. I still need the key, and the people who have it are out there delivering the mail.
 
 Four people, one boat, and Regulars who once worked there and still will not let anyone past reception without signing in. **Signing in works.** It is the first time Will survives something by being polite to it.
 
@@ -350,7 +398,7 @@ There is a distress call at the same hour, from a family of three.
 - **Follow the tracks:** Will carries him home. He dies before dawn across June's doorway, warm, with Scout's head on his back.
 - **Send someone else for one of them:** possible only if you have recruited somebody who would really go.
 
-There is no fight, no infection and no mercy killing. It is an old dog at the end of a long life. June buries him with one of Danny's gloves. This is the **third chance to tell her the truth**, and the game lets the silence run long enough to be uncomfortable.
+There is no fight, no infection and no mercy killing. It is an old dog at the end of a long life. June buries him with the left one of Danny's gloves. She keeps the right one on. This is the **third chance to tell her the truth**, and the game lets the silence run long enough to be uncomfortable.
 
 ### Chapter 6. What They Keep (Days 403 to 418)
 Leena sets up in the farmhouse cellar. Mags proves what Will has begun to fear. She plays a recording of a waltz outside the Hadleys' farm. In the kitchen, two Regulars who have been standing apart for forty days find each other's hands.
@@ -395,7 +443,9 @@ It is useful. That is the frightening part.
 ### Days 432 to 457. "The Living"
 The widest and freest part of the game. The team needs blood from Regulars on the Ledger list of twelve, so Will must do the opposite of everything he learned in the first week: get close, keep them calm, and let them live. The player uses their routines. Bring Dottie a clean cup. Stand at the crossing until Mr. Halvorsen waves you over. Blow Coach Ruiz's whistle: two short, one long.
 
-At the same time the sheriff's patrols are widening, street by street, and burning them.
+**The race.** The sheriff's patrols are widening, street by street, and burning them. June marks his route on her map from the chatter on his radios: which street, which day. Will has to get there first, or make a noise somewhere else, or talk Fern into being slow. Each neighbour he brings home is walked, not carried, along a route that respects their routine, and kept safe in the big barn with something familiar: a whistle, a coffee pot, a mail bag.
+
+**What they are worth later.** Nobody in the barn is a prisoner or an ingredient. If the cure works, they wake up, and they remember who came for them. Cured neighbours can join the base with the skills they always had: Nate repairs, Dottie cooks, Cilla runs the infirmary, Earl knows every road. Those the sheriff reached first are only names in the Ledger.
 
 **Jeanie.** Under the sheriff's station, Will finds the cell, the towel, the chair where Roy sits every night. The player can:
 - **Leave it alone**, and use it later, or never.
@@ -404,7 +454,9 @@ At the same time the sheriff's patrols are widening, street by street, and burni
 - **Give Jeanie a place in the trial**, and ask Roy for nothing.
 
 ### Day 458. "Paperwork"
-The sheriff comes to the farmhouse alone, hat in hand, to ask Will to stop. It is his best scene. He is exhausted, and most of what he says is true.
+The sheriff comes to the farmhouse alone, hat in hand, to ask Will to stop. He also asks June to take off the glove. It is his best scene. He is exhausted, and most of what he says is true.
+
+> **AMBERSON:** You think I like the arithmetic? One girl. Two hundred people. I coached her softball team, Will.
 
 **If Will has already told June about Danny,** the sheriff tries to use it, and June answers for herself:
 
@@ -455,7 +507,7 @@ Will climbs. His hands are shaking too badly to work, and he says so, out loud, 
 
 The line comes up clean. In the valley, because they were spared, the Regulars simply go on with their night, walking to work through the middle of the battle, and the sheriff's people one by one lower their torches, because it is very hard to burn a man who is delivering your mail. Roy Amberson sees Jeanie walking up the farm road among them with a folded towel, and sits down in the grass.
 
-Sunrise on 26 June. Will, in the cellar, holding out his arm. Leena's hands. June's hand. He starts to say something, and stops in the middle of the word.
+Sunrise on 26 June. June goes first. By the time the light reaches the cellar steps she has her glove off, and is holding a screwdriver without dropping it. Then Will, holding out his arm. Leena's hands. June's hand. He starts to say something, and stops in the middle of the word.
 
 Black. Three seconds. It is a very long time.
 
@@ -473,7 +525,7 @@ Forgiveness is not a speech. Weeks later, on the porch, June is mending a radio 
 > **WILL:** Okay.
 > **JUNE:** ...Pass me the small screwdriver, Dad.
 
-**The world stays open.** People return day by day, homes light up again, and there is always one more line to fix.
+**The world stays open.** The neighbours Will reached before the sheriff did can now be asked to join the base. People return day by day, homes light up again, and there is always one more line to fix.
 
 ### Middle ending: LINE DEAD
 June is on the tower.
@@ -495,7 +547,7 @@ Every light in the valley goes out, and comes back.
 
 The tag: **LINE DEAD. W. TOLLIVER.** This time it is true, because he made it true.
 
-The power reaches the cellar. The cure works.
+The power reaches the cellar. The cure works. June's hand heals. The scar stays.
 
 **Ten years later.** The player is June, 23, in Will's harness, with Danny's hard hat on. It is an ordinary working day. She climbs Tower Fourteen, tests the line, tests it again, signs the tag and switches on the last dark street in the valley.
 
@@ -551,14 +603,18 @@ The player may walk with him as often as they like. The credits only begin when 
 | 8 | 184 | The lawyer's money | A generator, months early | The paper is in the sheriff's file on Day 458 |
 | 9 | 285 | The pharmacist's secret | Riot, or quiet | Who has clean water on Day 365 |
 | 10 | 320 | Hospital or homes | Who freezes | Which equipment survives for Leena |
-| 11 | 345 | The list | Who is inside at midnight | Who you meet outside, afterwards |
-| 12 | 366+ | Kill or go round | Kill: safe streets. Go round: danger | The Ledger. The cure. The ending |
-| 13 | 393 | Owen at the water | Seconds | He holds a door on Day 482, or he does not |
-| 14 | 402 | Atlas or the family | One of them | June asks, once, which you would choose again |
-| 15 | 419+ | Nine doses | A person lives this week | Whether there is a cure at all |
-| 16 | 431 | Who you tell | Pity, fear or silence | Who steps up when you cannot |
-| 17 | 432+ | Jeanie | A weapon, a mercy, or a secret | Whether the sheriff lowers his torch |
-| 18 | any | Telling June | The worst conversation of your life | Everything else |
+| 11 | 365 | The one thing you did not check | It is how he gets in | June's hand |
+| 12 | 345 | The list | Who is inside at midnight | Who you meet outside, afterwards |
+| 13 | 366+ | Kill or go round | Kill: safe streets. Go round: danger | The Ledger. The cure. The ending |
+| 14 | 393 | Owen at the water | Seconds | He holds a door on Day 482, or he does not |
+| 15 | 402 | Atlas or the family | One of them | June asks, once, which you would choose again |
+| 16 | 419+ | Nine doses | A person lives this week | Whether there is a cure at all |
+| 17 | 431 | Who you tell | Pity, fear or silence | Who steps up when you cannot |
+| 18 | 432+ | Jeanie | A weapon, a mercy, or a secret | Whether the sheriff lowers his torch |
+| 19 | any | Telling June | The worst conversation of your life | Everything else |
+
+### June is not a meter
+June's condition is shown, never measured. There is no meter and no countdown for her. Players should worry about her because they noticed something, not because a bar moved.
 
 ### Telling June
 Four doors: Day 248 at the tower, Day 364 at supper, Day 402 at the grave, Day 431 after the test. Each is a different scene with a different June. None is easy. At thirteen, on her birthday, she stops speaking to him for three weeks of game time, and she misses the Hadleys' last party because of it. **Telling her early hurts the most and is worth the most.** The player should be tempted, every time, by a really good reason to wait.
@@ -576,7 +632,7 @@ Each has a routine the player can learn in Part One and must respect in Part Two
 | **Marlene Hadley**, 79 | Leads, because Gus can't | Stands in the kitchen on Thursdays with one arm raised |
 | **Gus Hadley**, 81 | Steps on her feet on purpose | Cannot find the kitchen |
 | **Coach Benny Ruiz**, 45 | Two short whistles and one long: everybody in | Patrols the track. Obeys the whistle |
-| **Mr. Halvorsen**, crossing guard, 70 | Has never lost a child | Stops traffic that isn't there |
+| **Mr. Halvorsen**, crossing guard, 70 | Walks June to the bus at 7:40. Has never lost a child | Stops traffic that isn't there. He scratched June, and the cure may need him |
 | **Rosa Imbrie**, 28 | New mother. Never sleeps | A Listener, beside a crib. The baby may still be alive in the next house |
 | **Rev. Constance Bligh**, 55 | Doubts everything except her congregation | Opens the church on Sundays. They come |
 | **Cilla Boone**, pharmacist, 50 | Counts everything twice | Counts pills that are gone. Knows a safe combination by touch |
@@ -688,7 +744,7 @@ Every speaking character has their own voice, age, pace and verbal habits, and m
 | *I Am Legend* (the original ending) | The hunter discovers that the monsters still love, and that to them he is the monster | Ours were neighbours first. The player knew their names before they were monsters |
 | *Red Dead Redemption 2* | A dying man deciding what his remaining time is for. A world full of things nobody points out | The hero's clock is hidden in a mission the player already finished |
 | *The Witcher 3* | Late consequences. Choices with no clean answer. Side stories as good as the main one | One town instead of a continent, so every consequence has a face |
-| *The Last of Us* | Performance, silence, a love that does harm | The lie comes first. The whole game is about whether it gets told |
+| *The Last of Us* | Performance, silence, a love that does harm | The lie comes first. The whole game is about whether it gets told. June is not immune, is not the cure, and nobody has to die for a sample |
 | *Wednesday* | A small-town sheriff whose public certainty hides a private wound | Our own character, history and secret |
 
 We take lessons, not scenes, names, lines or designs.

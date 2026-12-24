@@ -24,6 +24,10 @@ None in game yet. Editor plugins enabled: Modeling Tools, ModelContextProtocol a
 | `Config/DefaultGame.ini` | Project name |
 | `Config/DefaultInput.ini` | Controller, mouse and keyboard axis defaults |
 | `docs/STORYLINE.md` | The complete story |
+| `CLAUDE.md`, `AGENTS.md` | The same rules for both AI agents |
+| `logs/` | What each agent changed |
+| `NOTES.md` | Shared decisions and clashes |
+| `tools/blender/` | Scripts that build the Pinehollow map |
 | `tests/` | Live test harness, cases and failure log |
 
 ## Durable facts

@@ -1,10 +1,13 @@
-# Notes
+# Notes: shared decisions and clashes
 
-Change history, newest first.
+Both agents write here. Who changed what is in `logs/`. Newest first.
 
-## 2026-12-24: Project initialised
-- Target changed from Android to Windows PC. Firebase and the APK are dropped.
-- Engine set to 5.8. Renderer set to desktop: Lumen, Nanite, virtual shadow maps, DirectX 12. Frame rate limit set to 120.
-- Not yet opened in Unreal: 5.8.4 was still installing, so none of these settings have been tested.
-- Added `docs/STORYLINE.md`, written from the story decisions Swapnil made. It replaces the story sections of the original design report. The report itself is unchanged and is not in this repo.
-- Added CLAUDE.md, ARCHITECTURE.md, README.md and the live test scaffolding.
+## Open clashes
+- **2026-12-24, farmhouse size.** The partner's "Homestead" prototype is 16 x 13 m. The approved blueprint is 15 x 12 m. The base map follows the blueprint. Found by Claude, waiting for both developers to confirm.
+- **2026-12-24, two town names.** The partner's prototype level is called "Alder Vale". The story and the map say Pinehollow. Proposed: keep Pinehollow only, and bring the prototype's 13 house designs into it. Found by Claude, waiting for the partner to confirm.
+
+## Settled
+- **2026-12-24, target.** Windows PC, Unreal 5.8.4. No Android and no Firebase. Decided by Swapnil.
+- **2026-12-24, houses.** The 13 designs in the partner's House Design Atlas are the basis for Pinehollow's homes, rebuilt in much higher detail. Decided by Swapnil.
+- **2026-12-24, map edge.** Landslides and other real obstacles, no invisible walls. Asked for by the partner, agreed by Swapnil.
+- **2026-12-24, June's scratch.** Proposed by the partner, written into the storyline by Claude at Swapnil's request.

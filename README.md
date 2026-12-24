@@ -9,7 +9,9 @@ Will Tolliver has one year before his whole town turns. He works, builds and pre
 ## Documents
 - [The full storyline](docs/STORYLINE.md) (contains every spoiler)
 - [Architecture and current state](ARCHITECTURE.md)
-- [Change history](NOTES.md)
+- [Shared decisions and clashes](NOTES.md)
+- What each AI agent changed: [Claude](logs/CLAUDE_LOG.md), [ChatGPT](logs/GPT_LOG.md)
+- Rules both agents must follow: [CLAUDE.md](CLAUDE.md) and [AGENTS.md](AGENTS.md), identical
 
 ## Setup
 1. Install **Unreal Engine 5.8.4** from the Epic Games Launcher. Everyone must use the same version: files saved in a newer engine do not open in an older one.
