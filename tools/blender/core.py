@@ -1,4 +1,6 @@
 """Shared tools for building Pinehollow: mesh builder, materials, noise and scattering."""
+import functools
+import inspect
 import json
 import math
 import os
@@ -20,11 +22,10 @@ def collection(name, parent=None, clear=False, hidden=False):
         col = bpy.data.collections.new(name)
         (parent or bpy.context.scene.collection).children.link(col)
     if clear:
-        for ob in list(col.objects):
-            data = ob.data
-            bpy.data.objects.remove(ob)
-            if data and data.users == 0 and isinstance(data, bpy.types.Mesh):
-                bpy.data.meshes.remove(data)
+        obs = list(col.objects)
+        data = {ob.data for ob in obs if ob.type == "MESH"}
+        bpy.data.batch_remove(obs)                                 # one by one takes minutes with 50,000 objects
+        bpy.data.batch_remove([d for d in data if d.users == 0])
     if hidden:
         def walk(lc):
             if lc.collection == col:
@@ -165,6 +166,21 @@ def rgb(h):
     return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c) + (1.0,)
 
 
+def recipe(make):
+    """Writes the call that made a material onto it, so Unreal can build the same one (see export.py)."""
+    sig = inspect.signature(make)
+
+    @functools.wraps(make)
+    def wrapped(*a, **k):
+        m = make(*a, **k)
+        call = sig.bind(*a, **k)
+        call.apply_defaults()
+        m["ue"] = json.dumps(dict(call.arguments, make=make.__name__))
+        return m
+    return wrapped
+
+
+@recipe
 def flat(name, colour, rough=0.6, metal=0.0, emit=0.0, wear=0.12):
     """Painted surface with soft large-scale wear so it never reads as one flat colour."""
     m, fresh = _new_mat(name)
@@ -183,6 +199,7 @@ def flat(name, colour, rough=0.6, metal=0.0, emit=0.0, wear=0.12):
     return m
 
 
+@recipe
 def textured(name, asset, size, tint=None, tint_amount=0.6, normal=0.8, rough_mul=1.0, metal=0.0, random_tint=0.0):
     m, fresh = _new_mat(name)
     if fresh:
@@ -208,6 +225,7 @@ def textured(name, asset, size, tint=None, tint_amount=0.6, normal=0.8, rough_mu
     return m
 
 
+@recipe
 def painted(name, colour, kind="siding", rough=0.6, normal=1.0, size=2.56, metal=0.0):
     """Our own tiling surfaces (siding, shingles, metal sheet) from gen_textures.py, tinted to any colour."""
     m, fresh = _new_mat(name)
@@ -230,6 +248,7 @@ def siding(name, colour, vertical=False):
     return painted(name, colour, "batten" if vertical else "siding")
 
 
+@recipe
 def cards(name, image, colour, hue=0.05, val=0.4, translucent=0.35, amount=0.9, cut_at=0.4):
     """Leaf cards: a picture with cut-out alpha, darker inside the crown (colour attribute 'shade')."""
     m, fresh = _new_mat(name)
@@ -265,6 +284,7 @@ def cards(name, image, colour, hue=0.05, val=0.4, translucent=0.35, amount=0.9, 
     return m
 
 
+@recipe
 def foliage(name, dark, light, hue=0.05, val=0.45, translucent=0.25):
     """Leaves: darker inside, lighter at the tips (UV x), and every plant a little different."""
     m, fresh = _new_mat(name)
@@ -294,6 +314,18 @@ def foliage(name, dark, light, hue=0.05, val=0.45, translucent=0.25):
     return m
 
 
+@recipe
+def lens(name, colour):
+    """Lamps, grilles, plates and mirrors. Unreal draws them with real depth (M_Detail); Blender only shows their colour."""
+    m, fresh = _new_mat(name)
+    if fresh:
+        n = Nodes(m)
+        n.bsdf.inputs["Base Color"].default_value = m.diffuse_color = rgb(colour)
+        n.bsdf.inputs["Roughness"].default_value = 0.1
+    return m
+
+
+@recipe
 def glass(name="glass", lit=False):
     m, fresh = _new_mat(name)
     if fresh:
@@ -301,6 +333,9 @@ def glass(name="glass", lit=False):
         n.bsdf.inputs["Base Color"].default_value = rgb("ffcf8a") if lit else rgb("26323a")
         n.bsdf.inputs["Roughness"].default_value = 0.08
         n.bsdf.inputs["Specular IOR Level"].default_value = 0.8
+        if not lit:
+            n.bsdf.inputs["Alpha"].default_value = 0.45
+            m.surface_render_method = "BLENDED"
         if lit:
             n.bsdf.inputs["Emission Color"].default_value = rgb("ffb866")
             n.bsdf.inputs["Emission Strength"].default_value = 2.2
@@ -543,8 +578,11 @@ def sign(text, size, mat, col, loc, rot=0.0, depth=0.04, name=None):
     cu.body, cu.size, cu.extrude, cu.align_x, cu.align_y = text, size, depth, "CENTER", "CENTER"
     cu.resolution_u = 2
     tmp = bpy.data.objects.new("tmp_text", cu)
-    bpy.context.scene.collection.objects.link(tmp)
-    me = bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    side = bpy.data.scenes.get("Signs") or bpy.data.scenes.new("Signs")     # in the full map every sign would refresh 100,000 objects
+    side.collection.objects.link(tmp)
+    with bpy.context.temp_override(scene=side, view_layer=side.view_layers[0]):
+        dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(tmp.evaluated_get(dg), depsgraph=dg)
     bpy.data.objects.remove(tmp)
     bpy.data.curves.remove(cu)
     me.materials.clear()

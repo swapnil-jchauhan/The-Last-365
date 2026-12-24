@@ -1,21 +1,24 @@
 """Neighbourhoods: which house stands where, and the yard around it. Also Will's farmhouse and the farms."""
+import json
 import math
+import os
 import random
 
 import bpy
 
+import interiors as I
 import layout as L
 import nature
 import terrain as T
 from arch import DOORS, ROOFS, TRIMS, WALLS, Arch, door, dress, garage, palette, win
-from core import collection, place, sign, textured
+from core import ROOT, collection, place, sign, textured
 from houses import DESIGNS
 from props import PAINTS, mats, repaint
 
 # streets with homes: name, metres between lots, set-back from the road edge
-STREETS = [("Maple_Drive", 30, 10), ("Birch_Lane", 28, 9), ("Cedar_Loop", 27, 9), ("Willow_Way", 27, 9), ("Hillcrest", 29, 10), ("Aspen_Court", 28, 9), ("Juniper_Road", 28, 9),
-           ("Spruce_Loop", 28, 9), ("Park_Row", 28, 9), ("Garden_Street", 28, 9), ("Meadow_Lane", 28, 9), ("Fern_Close", 27, 9), ("Heather_Close", 27, 9), ("School_Road", 32, 11), ("North_Road", 32, 11),
-           ("Lake_Road", 36, 12), ("First_Street", 28, 9), ("Fourth_Street", 28, 9), ("Elm_Street", 28, 9), ("Oak_Street", 28, 9), ("Mill_Road", 34, 11), ("Hospital_Drive", 34, 10), ("Second_Street", 28, 9), ("Third_Street", 28, 9)]
+STREETS = [("Maple_Drive", 56, 12), ("Birch_Lane", 52, 11), ("Cedar_Loop", 50, 11), ("Willow_Way", 50, 11), ("Hillcrest", 54, 12), ("Aspen_Court", 52, 11), ("Juniper_Road", 52, 11),
+           ("Spruce_Loop", 52, 11), ("Park_Row", 52, 11), ("Garden_Street", 52, 11), ("Meadow_Lane", 52, 11), ("Fern_Close", 50, 11), ("Heather_Close", 50, 11), ("School_Road", 59, 13), ("North_Road", 59, 13),
+           ("Lake_Road", 67, 14), ("First_Street", 52, 11), ("Fourth_Street", 52, 11), ("Elm_Street", 52, 11), ("Oak_Street", 52, 11), ("Mill_Road", 63, 13), ("Hospital_Drive", 63, 12), ("Second_Street", 52, 11), ("Third_Street", 52, 11)]
 HOUSES = []       # (id, x, y, rot, design, street) for the routines
 
 
@@ -91,6 +94,9 @@ def neighbourhoods():
     for street, gap, back in STREETS:
         kind, path = T.ROAD_PATHS[street]
         for x, y, nx, ny in lots(path, gap, L.WIDTH[kind] / 2 + 2 + back):
+            u, v = L.px(x + nx * 8, y + ny * 8)
+            if any(a < u < c and b_ < v < d for a, b_, c, d in L.RESERVED):
+                continue
             pick = [i for i in range(12) if i not in recent[-5:]]
             i = rnd.choice(pick)
             half = tuple(src[i]["half"])
@@ -118,7 +124,7 @@ def neighbourhoods():
             Y = Yard(cx, cy, rot, z, yc)
             f = -(half[1] + half[2])                                       # front edge of the porch
             road = f - back + 0.8
-            wide = min(gap / 2 - 1, half[0] + 6)
+            wide = min(gap / 2 - 1, half[0] + 9)
             nature.occupy(cx, cy, half[0] + 1, half[1] + 1, rot)
             nature.yard(*Y.at(0, 1.5), wide, half[1] + back * 0.5 + 6, rot)
             nature.hard(cx, cy, half[0] + 0.2, half[1] + 0.2, rot)
@@ -195,20 +201,50 @@ def SHED(M):
 
 
 # ------------------------------------------------------------------ Will's house
+def farmhouse_rooms(b, x, y, F, z, z2, down, up):
+    """The rooms of the agreed floor plan. Below: entry, stair hall, living room, dining room, kitchen, pantry, laundry, bath, study. Above: master bedroom with closet and ensuite, June's room, second bedroom, bath."""
+    M = b.M
+    lo, hi, top = F + .005, z - .16, z2 - .02
+    void = (.58, -2.5, 1.64, .44)
+    I.shell(b, -x, -y, x, y, lo, hi, down, M["cream"], M["boards"], M["ceiling"], up_hole=void)
+    I.shell(b, -x, -y, x, y, z, top, up, M["plaster"], M["boards"], M["ceiling"], void)
+    I.beading(b, -x, -y, x, y, lo, down); I.beading(b, -x, -y, x, y, z, up)
+    e, n = x - I.T, y - I.T
+    def P(p, q, m, doors=(), upper=False):
+        I.partition(b, p, q, z if upper else lo, top if upper else hi, [M[k] for k in m], doors)
+    P((-2.6, -n), (-2.6, -.7), ("cream", "sage"), [(-1.6, .9)]); P((-e, -.7), (-2.6, -.7), ("cream", "plaster")); P((-3.75, -.7), (-3.75, n), ("plaster", "cream"), [(.3, .8), (3.4, .85)])
+    P((-e, 2.34), (-3.75, 2.34), ("plaster", "plaster")); P((-3.75, 1.14), (1.7, 1.14), ("sage", "cream"), [(-1.0, 1.5)]); P((1.7, -n), (1.7, 1.14), ("sage", "cream"), [(-4.6, 1.4)])
+    P((1.7, 1.14), (e, 1.14), ("cream", "sky"), [(4.4, 1.8)]); P((-2.6, -3.4), (1.7, -3.4), ("sage", "sage"), [(-.9, 1.6)])
+    P((.9, 3.0), (.9, n), ("cream", "plaster")); P((.9, 3.0), (2.5, 3.0), ("cream", "plaster"), [(1.7, .75)]); P((2.5, 3.0), (2.5, n), ("plaster", "sky"))
+    P((-2.6, -n), (-2.6, 1.6), ("plaster", "cream"), [(-4.6, .8), (-.9, .8)], True); P((-e, -3.4), (1.7, -3.4), ("plaster", "cream"), (), True); P((1.7, -n), (1.7, 1.6), ("cream", "sky"), [(-4.6, .8), (1.02, .85)], True)
+    P((-e, 1.6), (-1.5, 1.6), ("plaster", "sage"), [(-2.05, .85)], True); P((-1.5, 1.6), (-1.5, n), ("sage", "cream"), (), True); P((1.7, 1.6), (1.7, n), ("cream", "rose"), [(2.6, .85)], True); P((1.7, 1.6), (e, 1.6), ("sky", "rose"), (), True)
+    I.stairs(b, .62, 1.64, -3.2, lo, z, .26, 14)
+    x0, y0, x1, y1 = void
+    b.box(x0 - .02, y0 - .02, hi, x1, y0 + .03, z, M["ceiling"]); b.box(x0 - .02, y0, hi, x0 + .02, y1, z, M["ceiling"]); b.box(x0, y1 - .02, hi, x1, y1 + .02, z, M["ceiling"])
+    I.railing(b, (x0, y0), (x0, y1), z); I.railing(b, (x0, y0), (x1 - .05, y0), z)
+    for hx, hy, zz, w, ang in ((-2.6, -1.6 - .43, lo, .86, math.pi + .25), (-3.75, .3 + .38, lo, .76, math.pi - .2), (-3.75, 3.4 + .41, lo, .81, math.pi - .3), (-2.6, -.9 - .38, z, .76, math.pi + .15), (-2.6, -4.6 - .38, z, .76, math.pi + .2), (1.7, -4.6 - .38, z, .76, .2), (1.7, 1.02 - .4, z, .81, -.12),
+                               (-2.05 - .41, 1.6, z, .81, math.pi / 2 + .15), (1.7, 2.6 + .41, z, .81, .15)):
+        I.leaf(b, hx, hy, zz, w, 2.06, ang, M["pine"])
+
+
 def farmhouse_mesh(M):
     """15 x 12 m, two floors, wraparound porch, cross gables. Agreed blueprint; the player's home for the whole game."""
     b = Arch(M, 42)
     F, H1, H2, x, y = 0.75, 3.0, 2.7, 7.5, 6.0
     z, z2 = F + H1, F + H1 + H2
-    b.body(-x, -y, x, y, F, z, {
-        "S": [win(-5.4, F + .55, 1.9, 1.75, 2, lit=True), win(-2.4, F + .55, 1.05, 1.75), door(0, F, 1.1), win(2.4, F + .55, 1.05, 1.75, lit=True), win(5.4, F + .55, 1.9, 1.75, 2)],
-        "N": [win(-5.2, F + .95, 1.5, 1.2, 2, lit=True), door(-2.0, F, 1.0), win(1.4, F + .95, .9, 1.2), win(5.0, F + .8, 1.1, 1.4)],
-        "E": [win(-3.4, F + .7, 1.1, 1.6), win(0.2, F + .7, 1.1, 1.6), win(3.6, F + .7, 1.1, 1.6)],
-        "W": [win(-3.4, F + .7, 1.1, 1.6), win(3.4, F + .7, 1.9, 1.6, 2, lit=True)]}, base=1.1)
-    b.body(-x, -y, x, y, z, z2, {
-        "S": [win(-5.3, z + .6, 1.1, 1.5), win(-2.0, z + .6, .95, 1.5), win(0, z + .75, .8, 1.2), win(2.0, z + .6, .95, 1.5, lit=True), win(5.3, z + .6, 1.1, 1.5)],
-        "N": [win(-4.8, z + .6, 1.1, 1.4), win(0, z + .8, .8, 1.1), win(4.8, z + .6, 1.1, 1.4)],
-        "E": [win(-3, z + .6, 1.1, 1.5), win(3, z + .6, 1.1, 1.5, lit=True)], "W": [win(-3, z + .6, 1.1, 1.5), win(3, z + .6, 1.1, 1.5)]}, skirt=False)
+    down, up = {
+        "S": [win(-4.9, F + .55, 1.9, 1.75, 2), win(-2.0, F + .55, .7, 1.75), door(0, F, 1.1, open=.1), win(2.75, F + .55, 1.05, 1.75), win(5.2, F + .55, 1.9, 1.75, 2)],
+        "N": [win(4.9, F + 1.46, .9, .95), win(1.95, F + 1.1, .9, 1.05), win(-4.9, F + .8, 1.9, 1.4, 2)],
+        "E": [win(-4.2, F + .7, 1.0, 1.6), win(.55, F + .7, .8, 1.6), win(3.5, F + .7, 1.9, 1.6, 2)],
+        "W": [win(2.9, F + .7, 1.5, 1.6, 2), win(-1.1, F + 1.2, .8, 1.0), door(-3.66, F, 1.0, open=-.1)]}, {
+        "S": [win(-5.3, z + 1.1, 1.0, 1.0), win(-3.6, z + 1.1, .7, 1.0), win(0, z + .75, .8, 1.2), win(3.0, z + .6, .95, 1.5), win(5.3, z + .6, 1.1, 1.5)],
+        "N": [win(-4.8, z + .6, 1.3, 1.4), win(0, z + .8, .8, 1.1), win(4.8, z + .6, 1.3, 1.4)],
+        "E": [win(-4.0, z + .6, 1.1, 1.5), win(2.9, z + .6, 1.1, 1.5)], "W": [win(-2.4, z + .6, 1.1, 1.5), win(1.6, z + 1.0, .8, 1.1)]}
+    for h in [h for f in (down, up) for s in f.values() for h in s]:
+        h["clear"] = True
+    b.body(-x, -y, x, y, F, z, down, base=1.1)
+    b.body(-x, -y, x, y, z, z2, up, skirt=False)
+    farmhouse_rooms(b, x, y, F, z, z2, down, up)
     for s, p in (("S", y), ("N", y), ("E", x), ("W", x)):                   # belt between the floors
         hw = x if s in "SN" else y
         b.wbox(b.wall(s, p), -hw - .04, z - .10, hw + .04, z + .10, 0, .045, M["trim"], "n")
@@ -221,7 +257,7 @@ def farmhouse_mesh(M):
         for s in (-1, 1):
             b.beam((s * (w + .42), -y - .46, z2 - .38), (0, -y - .46, z2 + w * .95 + .05), .05, M["trim"], .24)
         b.pop()
-    b.chimney(-x - .42, 1.0, -.6, top + .9, .84, 1.3)
+    b.chimney(x + .42, -1.7, -.6, top + .9, .84, 1.3)
     b.chimney(3.2, 1.6, z2 + 1.8, top + .7)
     D, zr = 2.4, F + 2.62                                                  # wraparound porch: front and both sides
     b.deck(-x - D, -y - D, x + D, -y, F)
@@ -256,9 +292,8 @@ def farmhouse_mesh(M):
         b.poly([(*a, zr - .01), (*g, zr - .01), (*d, zr - .01), (*c, zr - .01)], T_)
         b.beam((*a, zr + .05), (*c, zr + .05), .06, T_, .2)
     b.poly([(*A[0], zr), (*A[0], zr + .12), (*I[0], zi + .12), (*I[0], zr)], T_); b.poly([(*A[3], zr), (*I[3], zr), (*I[3], zi + .12), (*A[3], zr + .12)], T_)
-    b.steps(-e - .0 + 1.2, -1.25 + 0.0, F, 1.5) if False else None
-    b.deck(-3.2, y, -.8, y + 1.5, F, lattice=False)                        # back step
-    b.push((-2.0, y + 1.5, 0), math.pi); b.steps(0, 0, F, 1.4); b.pop()
+    b.deck(-x - 1.5, 2.6, -x, 4.7, F, lattice=False)                       # side step by the laundry door
+    b.push((-x - 1.5, 3.66, 0), -math.pi / 2); b.steps(0, 0, F, 1.4); b.pop()
     b.push((5.2, y, 0))                                                    # cellar hatch: the way down to the laboratory
     b.box(-1.0, 0, -.3, 1.0, 1.9, .22, M["stone"]); b.hexa([(-.9, .05, .22), (.9, .05, .22), (.9, 1.85, .22), (-.9, 1.85, .22), (-.9, .05, .95), (.9, .05, .95), (.9, 1.85, .30), (-.9, 1.85, .30)], M["wood"])
     for s in (-1, 1):
@@ -335,10 +370,71 @@ def silo_mesh(M, r=2.7, h=13.0):
     return b
 
 
+# what each farm keeps: kind, how many, half length and half width of its fenced pen in metres
+STOCK = dict(Hadley_Farm=(("cow", 9, 30, 22), ("horse", 4, 24, 18), ("chicken", 12, 8, 7)), North_Barns=(("sheep", 14, 28, 20), ("goat", 7, 16, 13), ("pig", 6, 12, 10)),
+             Orchard_Farm=(("goat", 6, 16, 13), ("chicken", 14, 8, 7), ("duck", 6, 8, 7)), Cut_Farm=(("cow", 7, 28, 20), ("pig", 6, 12, 10)),
+             Lakeside_Farm=(("sheep", 12, 26, 20), ("horse", 3, 22, 16), ("duck", 7, 9, 8)), Will=(("chicken", 8, 7, 6), ("goat", 4, 12, 10), ("sheep", 8, 22, 16)))
+PENS = []
+
+
+def pens(farm, cx, cy, rot, stock, K, g, Pr, M):
+    """Fenced pens as close to the yard as the land allows, each with a gateway, a trough, a shelter and hay."""
+    for kind, n, hu, hv in stock:
+        spot = None
+        for r in range(int(26 + hu), 260, 7):
+            m = max(8, r // 5)
+            for k in range(m):
+                a = rot + k * 6.283 / m
+                q = (cx + r * math.cos(a), cy + r * math.sin(a))
+                if nature.free(*q, hu + 1.5, hv + 1.5, rot, 0, 3.0, 12):
+                    h = [T.ground(q[0] + u, q[1] + v) for u in (-hu, 0, hu) for v in (-hv, 0, hv)]
+                    if max(h) - min(h) < 1.5 + .13 * hu:
+                        spot = q
+                        break
+            if spot:
+                break
+        if not spot:
+            print("NO PEN", farm, kind)
+            continue
+        Y = Yard(*spot, rot, 0, K)
+        fence, step = (Pr["P_boards"], 2.4) if kind in ("chicken", "duck", "pig") else (Pr["P_ranch"], 3.0)
+        for a, c in (((-hu, -hv), (-2, -hv)), ((2, -hv), (hu, -hv)), ((hu, -hv), (hu, hv)), ((hu, hv), (-hu, hv)), ((-hu, hv), (-hu, -hv))):
+            Y.row(fence, a, c, step)
+        z = lambda u, v: T.ground(*Y.at(u, v))
+        g.push((*Y.at(-1.9, -hv), z(-1.9, -hv)), rot)                   # the gate, shut
+        for h in (.25, .55, .85, 1.15):
+            g.box(0, -.03, h, 3.8, .03, h + .09, M["grey_plank"])
+        for u in (.05, 1.9, 3.7):
+            g.box(u - .05, -.05, .1, u + .05, .05, 1.35, M["grey_plank"])
+        g.pop()
+        g.push((*Y.at(hu * .3, -hv + 1.6), z(hu * .3, -hv + 1.6)), rot)  # trough
+        g.box(-1.1, -.3, -.2, 1.1, .3, .12, M["grey_plank"])
+        for s in (-1, 1):
+            g.box(-1.15, s * .32 - .04, .05, 1.15, s * .32 + .04, .55, M["grey_plank"]); g.box(s * 1.12 - .04, -.32, .05, s * 1.12 + .04, .32, .55, M["grey_plank"])
+        g.box(-1.1, -.29, .40, 1.1, .29, .42, M["dark"]); g.pop()
+        big = kind not in ("chicken", "duck", "pig")
+        w, d, hh = (3.6, 1.8, 2.5) if big else (1.5, 1.0, 1.3)            # open shelter against the back fence
+        top = max(z(u, hv - 1 - d + v) for u in (-w, w) for v in (-d, d))
+        g.push((*Y.at(0, hv - 1 - d), top), rot)
+        for u in (-w, w):
+            g.box(u - .08, -d - .08, -1.2, u + .08, -d + .08, hh, M["grey_plank"]); g.box(u - .08, d - .08, -1.2, u + .08, d + .08, hh * .8, M["grey_plank"])
+            g.box(u - .03, -d, .1, u + .03, d, hh * .78, M["bwall"])
+        g.box(-w, d - .03, .1, w, d + .03, hh * .8, M["bwall"])
+        g.poly([(-w - .3, -d - .4, hh + .05), (w + .3, -d - .4, hh + .05), (w + .3, d + .3, hh * .78), (-w - .3, d + .3, hh * .78)], M["tin"])
+        g.poly([(-w - .3, -d - .4, hh - .02), (w + .3, -d - .4, hh - .02), (w + .3, d + .3, hh * .78 - .07), (-w - .3, d + .3, hh * .78 - .07)][::-1], M["grey_plank"])
+        g.pop()
+        if big:
+            Y.put(Pr["P_bale"], -hu * .5, hv - 2.5, .3)
+        nature.occupy(*spot, hu + 1, hv + 1, rot); nature.yard(*spot, hu, hv, rot); nature.hard(*Y.at(0, hv - 1 - d), w, d, rot)
+        PENS.append(dict(farm=farm, kind=kind, n=n, x=spot[0], y=spot[1], hu=hu, hv=hv, rot=rot))
+
+
 def farms():
+    PENS.clear()
     rnd = random.Random(148)
     M = mats()
     from core import siding, painted
+    I.build_kit(M)                                                         # the furniture, for this house and for the shops that come later
     M["bwall"] = siding("barn_red", "7a2f28", True)
     M["tin"] = painted("barn_tin", "7f8486", "metal", 0.5, 1.0, metal=0.5)
     K = collection("Farms", clear=True)
@@ -358,11 +454,14 @@ def farms():
     rot = math.radians(68)
     Y = Yard(x, y, rot, T.ground(x, y), K)
     o = place(will, (x, y, T.ground(x, y) + .02), rot, K, 1.0, "Home_Will")
+    inside = bpy.data.collections["Kit_Inside"].objects
+    for piece, u, v, deg, up in I.FARMHOUSE:
+        lift = {0: .755, 1: 3.75, .9: 3.59, 1.9: 6.43}[up]                  # floor, upper floor, and the two ceilings for lamps
+        place(inside["IN_" + piece], (*Y.at(u, v), o.location.z + lift), rot + math.radians(deg), K)
     dress(o, palette("8e2f28", "3a3a3c", "2f4a3a", "ece7da"))
     nature.occupy(x, y, 20, 17, rot); nature.yard(x, y, 24, 21, rot); nature.hard(x, y, 10.2, 8.8, rot)
     for a, c in (((-1.3, -20), (1.3, -9.4)), ((9.5, -21), (13.5, 3)), ((-15.5, 4), (-11.5, 15))):
         Y.slab(g, a[0], a[1], c[0], c[1], M["gravel"], .06)
-    repaint(Y.put(V["V_linetruck"], 11.5, -6, -math.pi / 2, dz=.06), "c9cac6", "c9cac6")
     Y.put(Pr["P_well"], -13.5, -8.0); nature.hard(*Y.at(-13.5, -8), 1.6, 1.6, rot)
     Y.put(Pr["P_propane"], 10.8, 8.5, math.pi / 2); Y.put(Pr["P_swing"], -12, 12.5, .3); Y.put(Pr["P_logs"], 3.0, 11.5, 0, .5); Y.put(Pr["P_picnic"], -6.5, 12.0, .2); Y.put(Pr["P_firepit"], -9.0, 15.5)
     Y.put(Pr["P_mailbox"], 2.4, -20.4); Y.put(Pr["P_pole_t"], 16, -18)
@@ -382,6 +481,7 @@ def farms():
         Y.put(bushes[0 if u < 0 else 2], u, -9.6, u, .75)
     for u, v, k in ((-20, 3, 3), (20, 20, 4), (-19, -16, 5), (18, -14, 3)):
         GARDEN.append((*Y.at(u, v), T.ground(*Y.at(u, v)) - .2, u, .95, k))
+    rot0 = rot
     # --- working farms: barn, silos, house, machines, bales. (px, turn, silos, colour, name)
     H = sorted(bpy.data.collections["Kit_Houses"].objects, key=lambda o: o.name)
     names = {}
@@ -408,7 +508,7 @@ def farms():
         top = lambda u, v, hu, hv: max(T.ground(*Y.at(u + i * hu, v + j * hv)) for i in (-1, 0, 1) for j in (-1, 0, 1))
         o = Y.put(barn, -14, 6, 0, z=top(-14, 6, 9, 10) - .25); o.name = nm + "_Barn"
         for k in range(ns):
-            Y.put(silo, -1.2 + k * 0, 0, 0) if False else Y.put(silo, -1.0 + (k % 2) * 6.2, 13 - (k // 2) * 6.4, k, 1 - .12 * k)
+            Y.put(silo, -1.0 + (k % 2) * 6.2, 13 - (k // 2) * 6.4, k, 1 - .12 * k)
         hf = tuple(H[house]["half"])
         o = Y.put(H[house], 19, 4, 0, z=top(19, 4, hf[0], hf[1]) - .2); o.name = "Home_" + nm
         dress(o, palette(wall, rnd.choice(ROOFS), rnd.choice(DOORS), "ece7da"))
@@ -422,5 +522,14 @@ def farms():
         Y.slab(g, -18, -21, 12, -5.5, M["gravel"], .05, 3.0)
         nature.occupy(cx, cy, 32, 24, rot); nature.hard(*Y.at(-14, 6), 9.4, 11, rot); nature.hard(*Y.at(19, 4), hf[0] + .5, hf[1] + 1.8, rot); nature.yard(*Y.at(19, 2), 11, 14, rot); nature.hard(*Y.at(2, 11), 6.5, 6.5, rot)
         names[nm] = best
+        pens(nm, cx, cy, rot, STOCK[nm], K, g, Pr, M)
+    pens("Will", x, y, rot0, STOCK["Will"], K, g, Pr, M)
+    cx, cy = L.W(909, 846)                                             # a hunters' camp in the Blackpine forest
+    Y = Yard(cx, cy, .6, 0, K)
+    for nm, u, v, a in (("P_tent", -4, 2, .4), ("P_tent", 3.5, 4, -.5), ("P_firepit", 0, -1.5, 0), ("P_logs", 5.5, -2, 1.2), ("P_crates", -5.5, -2.5, .3), ("P_picnic", 2.5, -5.5, .2)):
+        Y.put(Pr[nm], u, v, a, z=T.ground(*Y.at(u, v)) - .03)
+    nature.occupy(cx, cy, 11, 10, .6)
+    json.dump(PENS, open(os.path.join(ROOT, "assets", "pens.json"), "w"), indent=0)
+    print("pens", [(p["farm"], p["kind"]) for p in PENS])
     g.finish("Farm_Ground", K)
     return names

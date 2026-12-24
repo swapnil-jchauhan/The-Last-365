@@ -8,7 +8,7 @@ import light
 import layout as L
 import nature
 import terrain as T
-from core import collection
+from core import ROOT, collection
 
 
 def _load():
@@ -129,8 +129,56 @@ def border():
     Bd.build()
 
 
+def fresh():
+    """Forget what stands where. Run before placing everything again: border, power, farms, homes, places, grow."""
+    _load()
+    nature.reset()
+    _save()
+
+
+def places():
+    """Downtown, school, hospital, industry, lake and the rest. Saves where every door is, for the routines."""
+    _load()
+    import places as Pl
+    _placed("places", Pl.build(), [])
+    _save()
+
+
 def power():
     _load()
     import power as Pw
     Pw.build()
     _save()
+
+
+def _placed(kind, homes, garden):
+    """Homes and garden trees, kept between runs: the forest and the daily routines read them."""
+    import json
+    path = os.path.join(ROOT, "assets", "placed.json")
+    d = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
+    d[kind] = dict(homes=homes, garden=garden)
+    json.dump(d, open(path, "w", encoding="utf-8"))
+    print(kind, len(homes), "homes,", len(garden), "garden trees")
+
+
+def farms():
+    _load()
+    import homes as Hm
+    print(Hm.farms())
+    _placed("farms", Hm.HOUSES, Hm.GARDEN)
+    _save()
+
+
+def homes():
+    _load()
+    import homes as Hm
+    Hm.neighbourhoods()
+    _placed("homes", Hm.HOUSES, Hm.GARDEN)
+    _save()
+
+
+def export(*only):
+    _load()
+    import export as Ex
+    Ex.run(only)
+    return False

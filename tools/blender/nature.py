@@ -1,4 +1,5 @@
 """Trees, bushes, rocks, grass and crops, and where they grow."""
+import json
 import math
 import os
 
@@ -71,19 +72,20 @@ def _mats(far=False):
     def cards(name, *a):
         return _cards(name + "_far", *a, cut_at=0.10) if far else _cards(name, *a)
     return dict(
-        bark=textured("bark_pine", "pine_bark", 1.6, "5a4535", 0.35),
-        bark2=textured("bark_broadleaf", "bark_brown_02", 1.2, "6b5b4a", 0.3),
+        bark=textured("bark_pine", "pine_bark", 1.6, "7d6350", 0.85),
+        bark2=textured("bark_broadleaf", "bark_brown_02", 1.2, "857564", 0.85),
         birch=textured("bark_birch", "bark_brown_01", 1.6, "d8d2c4", 0.75),
         pine=cards("needles", "card_conifer.png", "37572a", 0.03, 0.4, 0.25),
         leaf=cards("leaves_oak", "card_oak.png", "587233", 0.05, 0.35),
         light=cards("leaves_birch", "card_leaf.png", "7f9440", 0.05, 0.3),
         gold=cards("leaves_gold", "card_oak.png", "b07c2c", 0.06, 0.35),
+        blossom=cards("leaves_blossom", "card_blossom.png", "d9b3bb", 0.03, 0.2, 0.35, 0.3),
         bush=cards("leaves_bush", "card_leaf.png", "4c6430", 0.05, 0.4),
         fern=cards("fern", "card_fern.png", "56702f", 0.04, 0.4),
-        grass=foliage("grass_blades", "2f4719", "6f8c3a", 0.05, 0.4, 0.3),
+        grass=foliage("grass_blades", "2e3620", "757a4a", 0.05, 0.45, 0.3),
         wheat=foliage("wheat", "7d6428", "dcb863", 0.02, 0.25, 0.35),
         corn=foliage("corn", "23421a", "6f9a38", 0.03, 0.3, 0.3),
-        dry=foliage("dry_grass", "59592f", "a39c58", 0.03, 0.35, 0.3),
+        dry=foliage("dry_grass", "57503a", "a89a72", 0.03, 0.4, 0.3),
         flower=foliage("flowers", "6a3f7a", "d9a2d6", 0.35, 0.3, 0.3),
         rock=textured("boulder", "rock_face_03", 3.2, "85817a", 0.3))
 
@@ -131,12 +133,59 @@ def pine(name, seed, h, hi, M, col, spread=0.21, bare=0.10):
     return b.finish(name, col, lambda p: Vector((p.x, p.y, 0.30 * h * spread + 0.4)).normalized(), shade=shade)
 
 
+def limbs(b, blobs, zt, r, h, bark):
+    """Space colonization: buds fill the crown, the wood grows towards them, and each limb is as thick as the twigs it carries."""
+    R = b.rnd
+    buds = []
+    while len(buds) < 230:
+        c, s = R.choice(blobs)
+        d = Vector((R.gauss(0, 1), R.gauss(0, 1), R.gauss(0, 1))).normalized()
+        buds.append(c + d * s * 0.92 * R.random() ** 0.4)
+    step = h * 0.045
+    at, back = [Vector((0, 0, zt * k)) for k in (0.55, 0.7, 0.85, 1.0)], [None, 0, 1, 2]
+    for _ in range(60):
+        pull = {}
+        for q in buds:
+            i = min(range(len(at)), key=lambda k: (at[k] - q).length_squared)
+            pull[i] = pull.get(i, Vector()) + (q - at[i]).normalized()
+        before = len(at)
+        for i, v in pull.items():
+            d = v + Vector((R.uniform(-1, 1), R.uniform(-1, 1), R.uniform(-0.6, 1))) * 0.25 + Vector((0, 0, 0.12))
+            p = at[i] + d.normalized() * step
+            if min((p - a).length for a in at) > step * 0.4:
+                at.append(p)
+                back.append(i)
+        buds = [q for q in buds if min((q - a).length for a in at) > step * 1.25]
+        if len(at) == before or not buds:
+            break
+    kids = [[] for _ in at]
+    for i, p in enumerate(back):
+        if p is not None:
+            kids[p].append(i)
+    area = [0.0] * len(at)
+    for i in reversed(range(len(at))):                               # children always come after their parent
+        area[i] = sum(area[k] for k in kids[i]) or (0.0045 * h ** 0.5) ** 2.4
+    thick = [a ** (1 / 2.4) for a in area]
+    scale = min(1.0, r * 0.85 / thick[0])
+    todo = [(0, 0)]
+    while todo:                                                      # one bar per two steps of growth, thinner twigs with fewer sides
+        a, i = todo.pop()
+        if len(kids[i]) == 1 and (at[i] - at[a]).length < step * 1.9:
+            todo.append((a, kids[i][0]))
+            continue
+        if a != i:
+            w = thick[i] * scale
+            b.tube(at[a], at[i] + (at[i] - at[a]).normalized() * w * 0.5, w, bark, 7 if w > r * 0.4 else 5 if w > r * 0.2 else 3)
+        todo += [(i, k) for k in kids[i]]
+
+
 def broadleaf(name, seed, h, hi, M, col, leaf="leaf", bark="bark2", width=0.36, trunk=0.30):
     b = Mesh(seed)
     R = b.rnd
     zt, r = h * trunk, h * 0.021 + 0.05
-    b.cyl(0, 0, -0.4, 0.6, r * 1.6, M[bark], r * 1.05, 12 if hi else 6, False)
-    b.cyl(0, 0, 0.6, zt, r * 1.05, M[bark], r * 0.8, 12 if hi else 6, False)
+    rings = [(-0.4, 2.1), (0.12, 1.55), (0.45, 1.22), (1.0, 1.06), (zt * 0.65, 0.92), (zt, 0.8)] if hi else [(-0.4, 1.6), (0.6, 1.05), (zt, 0.8)]
+    for (z0, k0), (z1, k1) in zip(rings, rings[1:]):
+        b.cyl(0, 0, z0, z1, r * k0, M[bark], r * k1, 12 if hi else 6, False)
     blobs = []
     n = 11 if hi else 8
     for i in range(n):
@@ -144,13 +193,13 @@ def broadleaf(name, seed, h, hi, M, col, leaf="leaf", bark="bark2", width=0.36, 
         rr = h * width * (0.62 if i else 0.0) * R.uniform(0.7, 1.05) * math.sin(math.pi * (0.25 + 0.65 * q))
         c = Vector((math.cos(a) * rr, math.sin(a) * rr, zt + h * (0.10 + (0.56 - trunk * 0.1) * q)))
         blobs.append((c, h * width * R.uniform(0.42, 0.58) * (1.1 - 0.4 * q)))
-        p0 = Vector((0, 0, zt * R.uniform(0.75, 0.98)))
-        mid = p0.lerp(c, 0.5) + Vector((0, 0, h * 0.03))
-        b.tube(p0, mid, r * 0.50, M[bark], 7 if hi else 4)
-        b.tube(mid, c, r * 0.28, M[bark], 6 if hi else 4)
-        if hi:
-            for _ in range(3):
-                b.tube(mid.lerp(c, R.random()), c + Vector((R.uniform(-1, 1), R.uniform(-1, 1), R.uniform(-0.2, 0.9))) * h * 0.07, r * 0.13, M[bark], 4)
+        if not hi:
+            p0 = Vector((0, 0, zt * R.uniform(0.75, 0.98)))
+            mid = p0.lerp(c, 0.5) + Vector((0, 0, h * 0.03))
+            b.tube(p0, mid, r * 0.50, M[bark], 4)
+            b.tube(mid, c, r * 0.28, M[bark], 4)
+    if hi:
+        limbs(b, blobs, zt, r, h, M[bark])
     core = sum((c for c, _ in blobs), Vector()) / len(blobs)
     per, size = (44, h * 0.052 + 0.95) if hi else (12, h * 0.12 + 1.5)
     for c, s in blobs:
@@ -239,6 +288,25 @@ def tuft(name, seed, M, col, mat, n=26, h=0.45, r=0.45, w=0.022, bend=0.5, heads
     return b.finish(name, col, lambda p: Vector((0.15 * p.x, 0.15 * p.y, 1)).normalized())
 
 
+def grass_patch(name, seed, M, col, n, h, w, size=1.5, mat="grass", heads=0):
+    """A square of single blades, for the grass Unreal grows round the player. The far version has fewer, wider blades."""
+    b = Mesh(seed)
+    R = b.rnd
+    for k in range(n):
+        x, y, f = (R.random() - .5) * size, (R.random() - .5) * size, R.random() * 6.283
+        hh, lean = h * R.uniform(.55, 1.2), h * R.uniform(.1, .6)
+        cx, cy = math.cos(f), math.sin(f)
+        sx, sy = -cy * w, cx * w
+        mid = (x + cx * lean * .35, y + cy * lean * .35, hh * .62)
+        t = (x + cx * lean, y + cy * lean, hh)
+        b.poly([(x - sx, y - sy, -.04), (x + sx, y + sy, -.04), (mid[0] + sx * .7, mid[1] + sy * .7, mid[2]), (mid[0] - sx * .7, mid[1] - sy * .7, mid[2])], M[mat], [(.05, 0), (.05, 0), (.6, 0), (.6, 0)])
+        b.poly([(mid[0] - sx * .7, mid[1] - sy * .7, mid[2]), (mid[0] + sx * .7, mid[1] + sy * .7, mid[2]), t], M[mat], [(.6, 0), (.6, 0), (1, 0)])
+        if k < heads:
+            q = max(w * 2.2, .016)
+            b.poly([(t[0] - q, t[1], hh), (t[0], t[1] - q, hh + q), (t[0] + q, t[1], hh), (t[0], t[1] + q, hh + q * .4)], M["flower"], [(.7, 0), (1, 0), (.7, 0), (1, 0)])
+    return b.finish(name, col, lambda p: Vector((0.15 * p.x, 0.15 * p.y, 1)).normalized())
+
+
 def corn_row(name, seed, M, col):
     b = Mesh(seed)
     R = b.rnd
@@ -274,7 +342,8 @@ def wheat_patch(name, seed, M, col):
 
 
 TREES = [("pine", dict(h=19)), ("pine", dict(h=24, spread=0.205)), ("pine", dict(h=13, spread=0.25)),
-         ("oak", dict(h=13, width=0.42)), ("maple", dict(h=11, leaf="gold")), ("birch", dict(h=12, leaf="light", bark="birch", width=0.26, trunk=0.36))]
+         ("oak", dict(h=13, width=0.42)), ("maple", dict(h=11, leaf="gold")), ("birch", dict(h=12, leaf="light", bark="birch", width=0.26, trunk=0.36)),
+         ("apple", dict(h=6.2, leaf="blossom", width=0.46, trunk=0.24))]
 
 
 def build_kit():
@@ -304,6 +373,10 @@ def build_kit():
     g = group("Lawn")
     for i in range(3):
         tuft(f"L{i}_lawn", 10 + i, M, g, "grass", 42, 0.13, 0.36, 0.007, 0.6)
+    g = group("GrassPatch")                                        # near and far version of each, only for Unreal
+    for nm, n, h, w, kw in (("GP0_wild", 230, .33, .013, {}), ("GP1_tall", 110, .58, .010, {"mat": "dry"}), ("GP2_flowers", 170, .35, .012, {"heads": 9}), ("GP3_lawn", 330, .085, .010, {})):
+        grass_patch(nm, 30, M, g, n, h, w, **kw)
+        grass_patch(nm + "_far", 31, M, g, n // 5, h * 1.05, w * 3.2, **{k: v if k == "mat" else 2 for k, v in kw.items()})
     g = group("Wheat")
     for i in range(3):
         wheat_patch(f"W{i}_wheat", i, M, g)
@@ -367,9 +440,11 @@ def grow(col, seed=5):
     s = lambda k: T.sample(H[k], x, y)
     dens = s("forest")
     occ = OCC[np.clip(((x + L.HALF) / CELL).astype(int), 0, OCC_N - 1), np.clip(((y + L.HALF) / CELL).astype(int), 0, OCC_N - 1)]
-    ok = (rs.rand(x.size) < dens * 0.92) & ~occ & (s("droad") > 5.5) & (s("trail") > 1.8) & (s("driver") > 31) & (s("dlake") > 9) | \
+    copse = .26 * smooth(.16, .5, T.fbm(x / 70, y / 70, 3, 77)) * (dens < .3)                       # small groups of trees out in the meadows
+    ok = (rs.rand(x.size) < dens * 0.92 + copse) & ~occ & (s("droad") > 5.5) & (s("trail") > 1.8) & (s("driver") > 31) & (s("dlake") > 9) | \
          ((s("disland") < -16) & (rs.rand(x.size) < 0.4) & ~occ)
     ok &= (s("drail") > 9) & (s("slope") < 1.25) & (s("field") < 0.02) & (np.hypot(x - L.PEAK[0], y - L.PEAK[1]) > 34)
+    ok &= np.hypot(x - 2432, y - 321) > 34                             # the tunnel mouth
     ok &= ~HARD[_hij(x), _hij(y)] & ~OCC_YARD[_ij(x), _ij(y)]
     for (ax_, ay_), (bx, by) in zip(L.TOWERS, L.TOWERS[1:]):           # keep the power line clear
         t = np.clip(((x - ax_) * (bx - ax_) + (y - ay_) * (by - ay_)) / ((bx - ax_) ** 2 + (by - ay_) ** 2), 0, 1)
@@ -385,7 +460,13 @@ def grow(col, seed=5):
     pts = _drop(x, y)
     pts[:, 2] -= 0.25
     rot = rs.uniform(0, 6.283, x.size)
-    np.savez(TREE_FILE, trees=np.column_stack([pts, rot, size, idx]).astype(np.float32))
+    trees = np.column_stack([pts, rot, size, idx])
+    placed = os.path.join(ROOT, "assets", "placed.json")
+    if os.path.exists(placed):                                     # garden trees from homes.py
+        with open(placed, encoding="utf-8") as f:
+            garden = [t for d in json.load(f).values() for t in d["garden"]]
+        trees = np.concatenate([trees, np.array(garden).reshape(-1, 6)])
+    np.savez(TREE_FILE, trees=trees.astype(np.float32))
     lod(L.FARMHOUSE, col)
     names = kit()
     # ---- fallen logs and stumps between the trees
@@ -402,6 +483,25 @@ def grow(col, seed=5):
     good &= ~OCC[np.clip(((bx + L.HALF) / CELL).astype(int), 0, OCC_N - 1), np.clip(((by + L.HALF) / CELL).astype(int), 0, OCC_N - 1)]
     bx, by = bx[good], by[good]
     scatter("Undergrowth", names["Bushes"], _drop(bx, by), rs.uniform(0, 6.28, bx.size), rs.uniform(0.7, 1.9, bx.size), rs.choice([0, 0, 1, 3, 3, 2, 4], bx.size), col)
+    # ---- thickets in the open meadows, and hedgerows round the fields, so no open ground is bare
+    n = 150000
+    mx, my = rs.uniform(-L.HALF + 60, L.HALF - 60, n), rs.uniform(-L.HALF + 60, L.HALF - 60, n)
+    patch = T.fbm(mx / 46, my / 46, 3, 41)
+    good = rs.rand(n) < .55 * smooth(.10, .42, patch)
+    mx, my = mx[good], my[good]
+    H_ = [(mx, my)]
+    for _, x0, y0, x1, y1 in L.FIELDS:
+        a, b = L.W(x0, y1), L.W(x1, y0)
+        for p, q in (((a[0], a[1]), (b[0], a[1])), ((b[0], a[1]), (b[0], b[1])), ((b[0], b[1]), (a[0], b[1])), ((a[0], b[1]), (a[0], a[1]))):
+            t = np.arange(0, 1, 2.3 / math.dist(p, q))
+            t = t[(rs.rand(t.size) < .8) & (np.abs(t - .5) > 5 / math.dist(p, q))]                       # a gate in the middle of each side
+            out = np.array([p[1] - q[1], q[0] - p[0]]) / math.dist(p, q) * -4.0
+            H_.append((p[0] + (q[0] - p[0]) * t + out[0] + rs.normal(0, .6, t.size), p[1] + (q[1] - p[1]) * t + out[1] + rs.normal(0, .6, t.size)))
+    mx, my = np.concatenate([h[0] for h in H_]), np.concatenate([h[1] for h in H_])
+    good = _plantable(mx, my) & (T.sample(H["droad"], mx, my) > 3.5) & ~OCC[np.clip(((mx + L.HALF) / CELL).astype(int), 0, OCC_N - 1), np.clip(((my + L.HALF) / CELL).astype(int), 0, OCC_N - 1)]
+    mx, my = mx[good], my[good]
+    scatter("Thickets", names["Bushes"], _drop(mx, my), rs.uniform(0, 6.28, mx.size), rs.uniform(.6, 1.7, mx.size), rs.choice([0, 1, 1, 2, 3, 4], mx.size), col)
+    print("thickets", mx.size)
     # ---- rocks: slopes, river and lake edges
     n = 110000
     rx, ry = rs.uniform(-L.HALF + 5, L.HALF - 5, n), rs.uniform(-L.HALF + 5, L.HALF - 5, n)
@@ -453,5 +553,5 @@ def grow(col, seed=5):
             gx, gy = np.meshgrid(np.arange(a[0] + 8, b[0] - 5, 13), np.arange(a[1] + 8, b[1] - 5, 15), indexing="ij")
             P.append(np.stack([gx.ravel(), gy.ravel()], -1))
     P = np.concatenate(P)
-    scatter("Field_Orchard", names["TreesFar"], _drop(P[:, 0], P[:, 1]), rs.uniform(0, 6.28, len(P)), rs.uniform(0.42, 0.55, len(P)), np.full(len(P), 3), col)
+    scatter("Field_Orchard", names["TreesFar"], _drop(P[:, 0], P[:, 1]), rs.uniform(0, 6.28, len(P)), rs.uniform(0.8, 1.1, len(P)), np.full(len(P), 6), col)
     return dict(trees=len(x), bushes=len(bx), rocks=len(rx), logs=len(pd))

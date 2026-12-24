@@ -12,7 +12,7 @@ def roles():
     return dict(
         wall=siding("H_wall", "8fa3ad"), wall2=siding("H_wall2", "8fa3ad"), trim=flat("H_trim", "e6e0d2", 0.55, wear=0.10), roof=painted("H_roof", "3d4046", "shingle", 0.9),
         door=flat("H_door", "7a2e26", 0.45), stone=textured("H_stone", "stacked_stone_wall", 1.6, "8d877c", 0.4), wood=textured("H_wood", "weathered_brown_planks", 1.6, "8a6a48", 0.5),
-        glass=window_glass("H_glass", 0), lit=window_glass("H_lit", 1), metal=flat("H_metal", "4c5054", 0.45, 0.7), brick=painted("H_brick", "6e4438", "brick", 0.9),
+        glass=window_glass("H_glass", 0), lit=window_glass("H_lit", 1), shopglass=window_glass("H_shop", 1), metal=flat("H_metal", "4c5054", 0.45, 0.7), brick=painted("H_brick", "6e4438", "brick", 0.9),
         gutter=flat("H_gutter", "d9d6cc", 0.4, 0.2), conc=textured("concrete", "concrete_floor_worn_001", 3.0), dark=flat("dark_void", "0c0d0e", 0.9))
 
 
@@ -88,7 +88,7 @@ class Arch(Mesh):
         w = (b - a) / n
         for i in range(n):
             x0, x1 = a + i * w, a + (i + 1) * w
-            pane = M["lit"] if h["lit"] else M["glass"]
+            pane = M["clear"] if h.get("clear") else M["lit"] if h["lit"] else M["glass"]
             self.poly([W(x0, c, -t + 0.03), W(x1, c, -t + 0.03), W(x1, d, -t + 0.03), W(x0, d, -t + 0.03)], pane, [(0, 0), (1, 0), (1, 1), (0, 1)])
             mid = (c + d) / 2
             f = 0.055
@@ -116,8 +116,17 @@ class Arch(Mesh):
         self._reveal(W, h, t, T)
         self._casing(W, h, 0.13, 0.04, True, False)
         a, b, c, d = h["u"] - h["w"] / 2, h["u"] + h["w"] / 2, h["z"], h["z"] + h["h"]
-        self.poly([W(a, c, -t + 0.02), W(b, c, -t + 0.02), W(b, d, -t + 0.02), W(a, d, -t + 0.02)], M["door"])
         w, hh = b - a, d - c
+        if h.get("open"):                                        # the leaf stands open inside: you can walk in
+            from interiors import leaf
+            x, y, _ = W(a + 0.02, c, -t - 0.02)
+            p, q = W(0, 0, 0), W(0, 0, -1)
+            leaf(self, x, y, c + 0.01, w - 0.05, hh - 0.04, math.atan2(q[1] - p[1], q[0] - p[0]) + h["open"], M["door"], M["clear"] if h["glazed"] else None)
+            self.wbox(W, a - 0.05, c - 0.05, b + 0.05, c + 0.004, -t, 0.07, M["wood"], "n")
+            self.wbox(W, b + 0.24, c + 1.72, b + 0.36, c + 1.96, 0, 0.12, M["metal"], "n")
+            self.wbox(W, b + 0.255, c + 1.75, b + 0.345, c + 1.91, 0.11, 0.135, M["lit"], "n")
+            return
+        self.poly([W(a, c, -t + 0.02), W(b, c, -t + 0.02), W(b, d, -t + 0.02), W(a, d, -t + 0.02)], M["door"])
         lv = [(0.10, 0.44), (0.52, 0.92)]
         n = 2 if w < 1.2 else 4
         for i in range(n):
@@ -159,7 +168,7 @@ class Arch(Mesh):
         M = self.M
         self._reveal(W, h, t, M["metal"])
         a, b, c, d = h["u"] - h["w"] / 2, h["u"] + h["w"] / 2, h["z"], h["z"] + h["h"]
-        self.poly([W(a, c, -t + 0.02), W(b, c, -t + 0.02), W(b, d, -t + 0.02), W(a, d, -t + 0.02)], M["lit"] if h["lit"] else M["glass"], [(0.2, 0), (0.8, 0), (0.8, 1), (0.2, 1)])
+        self.poly([W(a, c, -t + 0.02), W(b, c, -t + 0.02), W(b, d, -t + 0.02), W(a, d, -t + 0.02)], M["clear" if h.get("clear") else "shopglass"], [(a / 3, 0), (b / 3, 0), (b / 3, 1), (a / 3, 1)])
         n = max(1, round((b - a) / 1.5))
         for i in range(n + 1):
             x = a + (b - a) * i / n
@@ -375,8 +384,9 @@ def win(u, z, w, h, n=1, bars=(1, 0), hung=True, shut=False, lit=False):
     return dict(kind="win", u=u, z=z, w=w, h=h, n=n, bars=bars, hung=hung, shut=shut, lit=lit)
 
 
-def door(u, z, w=0.95, h=2.1, glazed=True):
-    return dict(kind="door", u=u, z=z, w=w, h=h, glazed=glazed)
+def door(u, z, w=0.95, h=2.1, glazed=True, open=0):
+    """open: how far past straight-in the leaf has swung (radians); 0 is a closed door."""
+    return dict(kind="door", u=u, z=z, w=w, h=h, glazed=glazed, open=open)
 
 
 def garage(u, z, w=2.7, h=2.2):

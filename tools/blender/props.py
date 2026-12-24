@@ -4,55 +4,27 @@ import math
 from mathutils import Vector
 
 import arch
+import cars
 from arch import Arch, door, win
-from core import cards, collection, flat, glass, painted, scan, sign, textured
+from cars import motorboat, rowboat, sailboat, wheel
+from core import cards, collection, flat, glass, lens, painted, scan, sign, textured
 
 
 def mats():
     M = arch.roles()
     M.update(
         paint=flat("V_paint", "7c2f2a", 0.22, 0.35, wear=0.05), paint2=flat("V_paint2", "e4e1d8", 0.3, 0.2, wear=0.06), tyre=flat("tyre", "17181a", 0.9), rim=flat("rim", "a9adb0", 0.3, 0.85),
-        vglass=glass("car_glass"), head=flat("headlight", "f3f1e4", 0.12, 0.1), tail=flat("taillight", "7d1210", 0.2), chrome=flat("chrome", "c6cacc", 0.18, 0.9), black=flat("plastic_black", "1b1c1e", 0.6),
+        vglass=glass("car_glass"), head=lens("headlight", "dfe3e6"), tail=lens("taillight", "7d1210"), amber=lens("lamp_amber", "c76a12"), reverse=lens("lamp_white", "dcdcdc"), grille=lens("car_grille", "141516"), plate=lens("car_plate", "e9e7e0"), mirror=lens("car_mirror", "c9ced2"), rim_dark=flat("rim_dark", "3a3d40", 0.35, 0.8), seat=flat("seat", "33302c", 0.85), sail=flat("sail", "efece2", 0.8), chrome=flat("chrome", "c6cacc", 0.18, 0.9), black=flat("plastic_black", "1b1c1e", 0.6),
         pole=textured("pole_wood", "bark_brown_01", 1.2, "5c4a3a", 0.6), galv=painted("galvanised", "8f979b", "metal", 0.5, 0.25, metal=0.6), steel=flat("steel_grey", "8b9094", 0.45, 0.7),
         rust=flat("rust", "6b3a22", 0.9, 0.2, wear=0.3), red=flat("paint_red", "9a241c", 0.45), white=flat("paint_white", "e9e7e0", 0.5), green=flat("paint_green", "2f5a3c", 0.5), blue=flat("paint_blue", "2c5273", 0.45),
         yellow=flat("paint_yellow", "d9a321", 0.45), orange=flat("paint_orange", "c75c1e", 0.5), porcelain=flat("porcelain", "7a4a35", 0.25), plank=textured("planks", "weathered_brown_planks", 1.8, "7a6047", 0.5),
         grey_plank=textured("planks_grey", "weathered_brown_planks", 1.8, "8f8a80", 0.7), hay=textured("hay", "forrest_ground_03", 0.7, "b8944a", 0.75), canvas=flat("canvas", "8a7f5c", 0.9), canvas2=flat("canvas_blue", "4c6a7a", 0.9),
+        black_top=textured("drive_asphalt", "asphalt_02", 2.4, "4b4a47", 0.7), gravel=textured("gravel_road", "rocky_trail", 2.4, "8d7a5d", 0.35), soil=textured("garden_soil", "brown_mud_dry", 1.4, "4a3626", 0.8),
         fence=arch.siding("fence_boards", "8a7258", True), lamp=arch.window_glass("H_lit", 1), wire=flat("wire", "101112", 0.7), beacon=flat("beacon", "ff3b20", 0.3, emit=6.0))
     return M
 
 
 # ------------------------------------------------------------------ vehicles
-def wheel(b, x, y, r, w, s):
-    """Tyre and rim; s is the side it faces (-1 or 1)."""
-    M, n = b.M, 18
-    a = [2 * math.pi * i / n for i in range(n + 1)]
-    P = lambda t, rr, yy: (x + rr * math.cos(t), y + s * yy, r + rr * math.sin(t))
-    prof = [(r * 0.62, w * 0.42, M["tyre"]), (r * 0.94, w * 0.5, M["tyre"]), (r, w * 0.36, M["tyre"]), (r, -w * 0.36, M["tyre"])]
-    for (r0, y0, m), (r1, y1, _) in zip(prof, prof[1:]):
-        for i in range(n):
-            q = [P(a[i], r0, y0), P(a[i + 1], r0, y0), P(a[i + 1], r1, y1), P(a[i], r1, y1)]
-            b.poly(q if s < 0 else q[::-1], m)
-    q = [P(t, r * 0.62, w * 0.30) for t in a[:-1]]
-    b.poly(q if s < 0 else q[::-1], M["black"])
-    for k in range(5):
-        t = k * 2 * math.pi / 5
-        b.beam(P(t, 0, w * 0.38), P(t, r * 0.60, w * 0.36), r * 0.22, M["rim"], 0.04)
-    for i in range(n):
-        q = [P(a[i], r * 0.54, w * 0.40), P(a[i + 1], r * 0.54, w * 0.40), P(a[i + 1], r * 0.64, w * 0.42), P(a[i], r * 0.64, w * 0.42)]
-        b.poly(q if s < 0 else q[::-1], M["rim"])
-
-
-def shell(b, st, mat, half=0.90):
-    """Smooth body from stations (x, bottom, top, half-width factor)."""
-    ring = lambda x, zb, zt, k: [(x, half * k * u, zb + (zt - zb) * v) for u, v in ((-.84, 0), (-.97, .16), (-1, .42), (-.985, .72), (-.93, .90), (-.80, .985), (-.4, 1.02), (0, 1.03))]
-    full = lambda r: r + [(p[0], -p[1], p[2]) for p in r[-2::-1]]
-    R = [full(ring(*s)) for s in st]
-    for A, B in zip(R, R[1:]):
-        for i in range(len(A) - 1):
-            b.poly([A[i], B[i], B[i + 1], A[i + 1]][::-1], mat)
-    b.poly(R[0], mat); b.poly(R[-1][::-1], mat)
-
-
 def cabin(b, xs, z0, z1, wb, wr, pillars, mat, roof=None, glassy=True):
     """Glasshouse. xs = windscreen foot, roof front, roof rear, rear foot."""
     M = b.M
@@ -72,159 +44,6 @@ def cabin(b, xs, z0, z1, wb, wr, pillars, mat, roof=None, glassy=True):
     for y0, y1, h0, h1 in ((-wr - .02, -wr * .6, 0, .035), (-wr * .6, wr * .6, .035, .035), (wr * .6, wr + .02, .035, 0)):
         b.poly([(d - .03, y0, z1 + h0), (c + .03, y0, z1 + h0), (c + .03, y1, z1 + h1), (d - .03, y1, z1 + h1)], m)
     b.box(d - .03, -wr - .02, z1 - .05, c + .03, wr + .02, z1 + .002, m, "t")
-
-
-def seams(b, xs, z0, z1, w):
-    for s in (-1, 1):
-        for x in xs:
-            b.box(x - .006, s * w - .012, z0, x + .006, s * w + .012, z1, b.M["black"])
-
-
-def lights(b, xf, xr, w, zf, zr, grille=True):
-    M = b.M
-    for s in (-1, 1):
-        b.cbox(xf, s * (w - .24), zf - .07, .10, .36, .16, M["head"]); b.cbox(xf + .01, s * (w - .24), zf - .09, .06, .42, .03, M["chrome"])
-        b.cbox(xr, s * (w - .20), zr - .08, .10, .28, .20, M["tail"])
-    if grille:
-        b.cbox(xf, 0, zf - .10, .08, w * 1.05, .20, M["black"])
-        for k in range(4):
-            b.cbox(xf + .035, 0, zf - .08 + k * .05, .03, w * 1.03, .014, M["chrome"])
-    b.cbox(xf - .02, 0, zf - .38, .20, w * 1.86, .20, M["black"]); b.cbox(xr + .02, 0, zr - .42, .20, w * 1.84, .20, M["black"])
-    b.cbox(xf + .085, 0, zf - .35, .01, .46, .12, M["white"]); b.cbox(xr - .085, 0, zr - .38, .01, .46, .12, M["white"])
-
-
-def mirrors(b, x, z, w):
-    for s in (-1, 1):
-        b.cbox(x, s * (w + .10), z, .10, .20, .15, b.M["black"])
-
-
-def under(b, x0, x1, w, axles, r, tw=.22):
-    b.box(x0, -w * .86, r * .55, x1, w * .86, r * 1.2, b.M["black"])
-    for x in axles:
-        for s in (-1, 1):
-            t = [math.pi * i / 10 for i in range(11)]                # dark wheel arch with a lip
-            q = [(x + r * 1.17 * math.cos(k), s * (w + .008), r + r * 1.17 * math.sin(k)) for k in t]
-            b.poly(q[::-1] if s > 0 else q, b.M["black"])
-            for k in range(10):
-                b.beam((q[k][0], s * (w + .01), q[k][2]), (q[k + 1][0], s * (w + .01), q[k + 1][2]), .045, b.M["paint"], .05)
-            wheel(b, x, s * (w - tw * .30), r, tw, s)
-
-
-def sedan(b, police=False):
-    p, w = b.M["paint"], .90
-    shell(b, [(-2.36, .42, .82, .84), (-2.28, .34, .95, .94), (-1.7, .30, 1.00, .99), (-.9, .28, .97, 1), (.7, .28, .97, 1), (1.4, .30, .93, .99), (2.05, .33, .84, .95), (2.30, .38, .74, .86), (2.36, .44, .66, .80)], p, w)
-    cabin(b, (1.02, .28, -.98, -1.72), .95, 1.42, .82, .66, (-.28,), p); seams(b, (.92, -.28, -1.2), .42, .94, w * .995)
-    under(b, -2.1, 2.1, w, (-1.42, 1.42), .33); lights(b, 2.33, -2.34, w * .86, .68, .80); mirrors(b, .78, .98, w)
-    for x in (-.05, -1.02):
-        for s in (-1, 1):
-            b.cbox(x, s * (w + .005), .82, .17, .03, .03, b.M["chrome"])
-    if police:
-        for s in (-1, 1):
-            b.box(-1.18, s * (w + .006) - .004, .42, .90, s * (w + .006) + .004, .93, b.M["paint2"])
-        b.cbox(-.1, 0, 1.46, .26, 1.1, .05, b.M["black"]); b.cbox(-.1, -.30, 1.50, .22, .48, .11, b.M["red"]); b.cbox(-.1, .30, 1.50, .22, .48, .11, b.M["blue"])
-        for y in (-.35, .35):
-            b.cbox(2.46, y, .40, .06, .07, .48, b.M["black"])
-        b.cbox(2.46, 0, .62, .05, .9, .06, b.M["black"])
-
-
-def suv(b):
-    p, w = b.M["paint"], .95
-    shell(b, [(-2.30, .50, .98, .90), (-2.24, .42, 1.10, .97), (-1.2, .38, 1.12, 1), (.8, .38, 1.12, 1), (1.5, .40, 1.08, .99), (2.10, .44, 1.00, .95), (2.30, .50, .90, .88)], p, w)
-    cabin(b, (1.10, .52, -2.02, -2.22), 1.10, 1.72, .88, .76, (-.25, -1.25), p); seams(b, (1.0, -.25, -1.2), .52, 1.08, w * .995)
-    under(b, -2.0, 2.1, w, (-1.38, 1.42), .38, .25); lights(b, 2.27, -2.27, w * .88, .84, 1.0); mirrors(b, .9, 1.14, w)
-    for s in (-1, 1):
-        b.beam((-1.9, s * .62, 1.80), (.3, s * .62, 1.80), .04, b.M["black"])
-
-
-def pickup(b, utility=False):
-    p, w = b.M["paint"], .98
-    shell(b, [(-.72, .50, 1.14, .985), (-.3, .46, 1.14, 1), (1.2, .46, 1.14, 1), (1.7, .48, 1.12, .99), (2.45, .52, 1.05, .95), (2.62, .56, .96, .90)], p, w)
-    cabin(b, (1.42, .86, -.48, -.70), 1.12, 1.76, .90, .78, (.12,), p); seams(b, (1.3, .12, -.62), .56, 1.10, w * .995)
-    under(b, -2.6, 2.4, w * .98, (-1.75, 1.75), .40, .27); lights(b, 2.60, -2.74, w * .90, .86, .94); mirrors(b, 1.15, 1.16, w)
-    if utility:                                                    # the line crew's truck: tool lockers and a ladder rack
-        for s in (-1, 1):
-            b.box(-2.72, s * .72 - .26, .62, -.76, s * .72 + .26, 1.42, b.M["paint2"])
-            for k in range(3):
-                x = -2.62 + k * .64
-                b.box(x, s * .985 - .012, .74, x + .56, s * .985 + .012, 1.34, b.M["white"]); b.cbox(x + .28, s * 1.0, 1.0, .10, .03, .04, b.M["black"])
-        b.box(-2.72, -.46, .62, -.76, .46, .72, b.M["steel"])
-        for x in (-2.6, -.85):
-            for s in (-1, 1):
-                b.beam((x, s * .9, 1.42), (x, s * .9, 2.0), .06, b.M["black"])
-            b.beam((x, -.92, 2.0), (x, .92, 2.0), .06, b.M["black"])
-        for y in (.35, .75):
-            b.beam((-2.9, y, 2.07), (1.5, y, 2.07), .05, b.M["orange"], .08)
-        for k in range(14):
-            b.beam((-2.75 + k * .31, .35, 2.07), (-2.75 + k * .31, .75, 2.07), .035, b.M["orange"])
-        b.cbox(.2, 0, 1.80, .22, .6, .10, b.M["orange"])
-    else:
-        for y0, y1 in ((-w, -w + .09), (w - .09, w)):
-            b.box(-2.72, y0, .60, -.72, y1, 1.16, p)
-        b.box(-2.74, -w, .60, -2.66, w, 1.14, p); b.box(-2.7, -w + .08, .60, -.72, w - .08, .70, b.M["black"])
-
-
-def van(b):
-    p, w = b.M["paint"], .98
-    shell(b, [(-2.6, .42, 1.18, .96), (-2.5, .38, 1.2, 1), (1.6, .38, 1.2, 1), (2.2, .42, 1.08, .97), (2.55, .48, .92, .88)], p, w)
-    b.box(-2.56, -w * .97, 1.15, .95, w * .97, 2.15, p, "b"); cabin(b, (1.95, 1.15, .95, .90), 1.14, 2.05, .93, .84, (), p)
-    under(b, -2.3, 2.2, w, (-1.6, 1.6), .36, .24); lights(b, 2.52, -2.6, w * .88, .82, 1.0); mirrors(b, 1.5, 1.2, w); seams(b, (1.6, .8, -.4), .5, 2.0, w * .985)
-
-
-def box_truck(b):
-    p, w = b.M["paint"], 1.08
-    shell(b, [(1.55, .6, 1.4, .98), (1.7, .55, 1.4, 1), (3.1, .55, 1.35, .98), (3.45, .6, 1.15, .92)], p, w); cabin(b, (3.05, 2.55, 1.62, 1.58), 1.36, 2.25, 1.0, .92, (), p)
-    b.box(-3.6, -1.2, 1.05, 1.45, 1.2, 3.35, b.M["paint2"]); b.box(-3.6, -1.22, .98, 1.45, 1.22, 1.10, b.M["steel"])
-    for z in (1.5, 2.0, 2.5, 3.0):
-        b.box(-3.63, -1.1, z, -3.59, 1.1, z + .03, b.M["steel"])
-    under(b, -3.4, 3.2, w, (-2.2, 2.5), .46, .30); lights(b, 3.42, -3.62, w * .9, 1.0, 1.0); mirrors(b, 2.8, 1.5, w)
-
-
-def bus(b):
-    """The school bus that takes June."""
-    Y, w = b.M["yellow"], 1.18
-    b.box(-5.2, -w, .62, 3.4, w, 2.85, Y, "t")
-    for y0, y1, h0, h1 in ((-w, -w * .7, 0, .16), (-w * .7, w * .7, .16, .16), (w * .7, w, .16, 0)):
-        b.poly([(-5.2, y0, 2.85 + h0), (3.4, y0, 2.85 + h0), (3.4, y1, 2.85 + h1), (-5.2, y1, 2.85 + h1)], b.M["white"])
-    for x, f in ((-5.2, 1), (3.4, 0)):
-        q = [(x, -w, 2.85), (x, -w * .7, 3.01), (x, w * .7, 3.01), (x, w, 2.85)]
-        b.poly(q if f else q[::-1], Y)
-    shell(b, [(3.3, .6, 1.62, .86), (3.5, .58, 1.62, .88), (4.6, .58, 1.48, .84), (4.85, .62, 1.3, .78)], Y, w)
-    for s in (-1, 1):
-        for i in range(10):
-            x = -4.9 + i * .82
-            b.box(x, s * (w + .004) - .008, 1.75, x + .70, s * (w + .004) + .008, 2.45, b.M["vglass"])
-        for z in (.95, 1.3, 1.62):
-            b.box(-5.2, s * (w + .012) - .012, z, 3.4, s * (w + .012) + .012, z + .06, b.M["black"])
-    b.box(3.40, -1.0, 1.75, 3.42, 1.0, 2.62, b.M["vglass"]); b.box(-5.23, -.95, 1.7, -5.2, .95, 2.5, b.M["vglass"])
-    b.box(2.55, -w - .02, .7, 3.25, -w, 2.6, b.M["vglass"])
-    for x in (3.42, -5.22):
-        for y in (-.9, -.6, .6, .9):
-            b.cbox(x, y, 2.70, .05, .18, .15, b.M["tail"] if abs(y) > .8 else b.M["orange"])
-    under(b, -5.0, 4.4, w, (-3.2, 3.9), .50, .30); lights(b, 4.83, -5.22, w * .8, 1.0, 1.0); mirrors(b, 3.6, 2.0, w)
-
-
-def semi(b, tanker=False):
-    p, w = b.M["paint"], 1.22
-    shell(b, [(5.0, .75, 1.75, .96), (5.2, .7, 1.75, .97), (6.9, .7, 1.6, .92), (7.25, .75, 1.4, .86)], p, w); cabin(b, (6.0, 5.6, 4.2, 4.15), 1.72, 2.75, 1.10, 1.02, (4.9,), p)
-    b.box(3.1, -1.15, .95, 4.3, 1.15, 3.35, p)
-    for s in (-1, 1):
-        b.cyl(4.15, s * 1.25, .9, 3.8, .09, b.M["chrome"], n=10); b.push((4.6, s * 1.12, .45)); b.box(-.75, -.25, 0, .75, .25, .5, b.M["chrome"]); b.pop()
-    if tanker:
-        n = 20; a = [2 * math.pi * i / n for i in range(n + 1)]; P = lambda x, r, t: (x, r * math.cos(t), 2.35 + r * .92 * math.sin(t))
-        for (x0, r0), (x1, r1) in (((-7.0, .8), (-6.7, 1.2)), ((-6.7, 1.2), (2.4, 1.2)), ((2.4, 1.2), (2.7, .8))):
-            for i in range(n):
-                b.poly([P(x0, r0, a[i]), P(x1, r1, a[i]), P(x1, r1, a[i + 1]), P(x0, r0, a[i + 1])][::-1], b.M["chrome"])
-        b.poly([P(-7.0, .8, t) for t in a[:-1]], b.M["chrome"]); b.poly([P(2.7, .8, t) for t in a[:-1]][::-1], b.M["chrome"])
-    else:
-        b.box(-7.2, -1.28, 1.25, 2.7, 1.28, 4.0, b.M["paint2"])
-        for i in range(17):
-            for s in (-1, 1):
-                b.box(-7.1 + i * .6, s * 1.29 - .012, 1.3, -7.05 + i * .6, s * 1.29 + .012, 3.95, b.M["steel"])
-    b.box(-7.1, -.5, .9, 3.6, .5, 1.2, b.M["black"])
-    for x in (-6.2, -5.0, 3.2, 4.3, 6.3):
-        for s in (-1, 1):
-            wheel(b, x, s * 1.05, .50, .34, s)
-    lights(b, 7.22, -7.2, 1.05, 1.15, 1.1)
 
 
 def tractor(b):
@@ -287,7 +106,8 @@ def camper(b):
     b.poly([(-2.4, -1.12, 2.5), (-2.4, -3.0, 2.15), (.5, -3.0, 2.15), (.5, -1.12, 2.5)], b.M["canvas2"]); b.tube((-2.35, -2.95, 0), (-2.35, -2.95, 2.15), .025, b.M["steel"]); b.tube((.45, -2.95, 0), (.45, -2.95, 2.15), .025, b.M["steel"])
 
 
-VEHICLES = dict(sedan=sedan, police=lambda b: sedan(b, True), suv=suv, pickup=pickup, linetruck=lambda b: pickup(b, True), van=van, boxtruck=box_truck, bus=bus, semi=semi, tanker=lambda b: semi(b, True), tractor=tractor,
+VEHICLES = dict(sedan=cars.sedan, police=lambda b: cars.sedan(b, True), suv=cars.suv, family=lambda b: cars.suv(b, True), pickup=cars.pickup, linetruck=lambda b: cars.pickup(b, True), van=cars.van, boxtruck=cars.box_truck,
+                bus=cars.bus, semi=cars.semi, tanker=lambda b: cars.semi(b, True), tractor=tractor,
                 boxcar=wagon, hopper=lambda b: wagon(b, "hopper"), tankcar=lambda b: wagon(b, "tank"), camper=camper)
 PAINTS = ["7c2f2a", "2f4a63", "c9cac6", "3d4a3c", "1f2226", "8a8f92", "a58a5a", "5a2f3f", "e0ddd2", "41707a", "6d5a48", "b8652a"]
 
@@ -489,29 +309,6 @@ def bent(st, k=4):
     return out + [st[-1]]
 
 
-def rowboat(b):
-    st = bent([(-1.9, .55, .10), (-1.0, .72, .02), (.3, .72, 0), (1.3, .5, .08), (2.0, .04, .30)])
-    R = [[(x, -w, .55), (x, -w * .72, z + .05), (x, 0, z), (x, w * .72, z + .05), (x, w, .55)] for x, w, z in st]
-    for A, B in zip(R, R[1:]):
-        for i in range(4):
-            b.poly([A[i], A[i + 1], B[i + 1], B[i]], b.M["paint"]); b.poly([(p[0], p[1] * .94, p[2] + .03) for p in (A[i], B[i], B[i + 1], A[i + 1])], b.M["plank"])
-        for k in (0, 4):
-            b.beam(A[k], B[k], .05, b.M["white"])
-    b.poly(R[0][::-1], b.M["paint"])
-    for x in (-1.0, .4):
-        b.box(x - .14, -.62, .36, x + .14, .62, .40, b.M["plank"])
-
-
-def motorboat(b):
-    st = bent([(-2.6, 1.0, .1), (-1, 1.1, .05), (.8, 1.0, .05), (2.0, .6, .3), (2.9, .05, .7)])
-    R = [[(x, -w, 1.0 + max(0, x) * .08), (x, -w * .8, z + .2), (x, 0, z), (x, w * .8, z + .2), (x, w, 1.0 + max(0, x) * .08)] for x, w, z in st]
-    for A, B in zip(R, R[1:]):
-        for i in range(4):
-            b.poly([A[i], A[i + 1], B[i + 1], B[i]], b.M["paint2"] if i in (1, 2) else b.M["paint"])
-    b.poly(R[0][::-1], b.M["paint"]); fd = [r for r in R if r[0][0] >= .75]; b.poly([r[0] for r in fd] + [r[4] for r in fd[::-1]], b.M["white"]); b.box(-2.55, -.95, .5, .8, .95, .55, b.M["plank"])
-    b.poly([(.8, -.85, 1.05), (.8, .85, 1.05), (.45, .75, 1.6), (.45, -.75, 1.6)], b.M["vglass"]); b.cbox(-1.0, -.4, .55, .5, .5, .5, b.M["white"]); b.cbox(-1.0, .4, .55, .5, .5, .5, b.M["white"]); b.cbox(-2.75, 0, .5, .35, .35, .8, b.M["black"])
-
-
 def stop_sign(b):
     b.cyl(0, 0, 0, 2.2, .035, b.M["steel"], n=6)
     o = [(.38 * math.cos(math.pi / 8 + k * math.pi / 4), 0, 2.45 + .38 * math.sin(math.pi / 8 + k * math.pi / 4)) for k in range(8)]
@@ -594,7 +391,7 @@ def flagpole(b):
 
 
 PROPS = dict(pole=power_pole, pole_t=lambda b: power_pole(b, True), lamp=street_lamp, roadlamp=road_lamp, mailbox=mailbox, picket=picket, ranch=ranch, boards=board_fence, chainlink=chainlink, bench=bench, bin=bin_, dumpster=dumpster,
-             picnic=picnic, swing=swing, hoop=hoop, propane=propane, well=well, bale=bale, tent=tent, rowboat=rowboat, motorboat=motorboat, stop=stop_sign, barrier=barrier, jersey=jersey, crates=crates, pallets=pallets, barrels=barrels,
+             picnic=picnic, swing=swing, hoop=hoop, propane=propane, well=well, bale=bale, tent=tent, rowboat=rowboat, motorboat=motorboat, sailboat=sailboat, stop=stop_sign, barrier=barrier, jersey=jersey, crates=crates, pallets=pallets, barrels=barrels,
              lumber=lumber, logs=logs, acroof=ac_roof, vending=vending, newsbox=newsbox, flagpole=flagpole)
 
 

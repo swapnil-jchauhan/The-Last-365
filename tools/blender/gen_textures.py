@@ -211,7 +211,7 @@ def conifer(name, seed):
     c.photo(name)
 
 
-def sprig(name, seed, shape, dark, light, size=0.13, count=5, aspect=0.62):
+def sprig(name, seed, shape, dark, light, size=0.13, count=5, aspect=0.62, bloom=0):
     R, c = random.Random(seed), _Card()
     bark = _lerp("4c3b28", "6b563c", 0.5)
 
@@ -239,6 +239,13 @@ def sprig(name, seed, shape, dark, light, size=0.13, count=5, aspect=0.62):
         y = 0.10 + 0.62 * i / (count * 2)
         sd = 1 if i % 2 else -1
         grow(0, y, math.pi / 2 - sd * R.uniform(0.6, 1.05), 0.34 * R.uniform(0.75, 1.1) * (1 - 0.45 * y), 1, R.uniform(-0.05, 0.03))
+    for _ in range(bloom):                                           # five-petal flowers sitting on top of the leaves
+        y, w = R.uniform(0.12, 0.92), R.uniform(0.022, 0.034)
+        x, z = R.uniform(-1, 1) * 0.36 * math.sin(math.pi * min(1, y + 0.12)) ** 0.7, R.uniform(0.2, 0.4)
+        turn, col = R.random() * 6.28, _lerp("e39aae", "fdf0f0", R.random() ** 0.6)
+        for k in range(5):
+            c.leaf(x, y, turn + k * 1.2566, w, w * 0.92, z + k * 1e-4, tuple(q * R.uniform(0.9, 1.0) for q in col), OVAL)
+        c.leaf(x - w * 0.15, y, 0, w * 0.3, w * 0.3, z + 0.001, _lerp("c98f2e", "e8c65a", R.random()), OVAL)
     c.photo(name)
 
 
@@ -265,3 +272,4 @@ def leaf_cards():
     sprig("card_oak", 2, LOBED, "2c4418", "7f9a45", 0.118, 8, 0.74)
     sprig("card_leaf", 3, OVAL, "33501d", "8dab4c", 0.092, 8, 0.6)
     fern("card_fern", 4)
+    sprig("card_blossom", 5, OVAL, "4a6b2c", "a3bd62", 0.06, 8, 0.6, bloom=230)

@@ -108,7 +108,45 @@ def sample(grid, x, y):
 
 
 def ground(x, y):
-    return float(sample(H["ground"], x, y))
+    """Height of the finished ground: the fine grid Unreal's land is made from, so nothing floats or sinks there."""
+    if "fine" not in H:
+        return float(sample(H["ground"], x, y))
+    g = H["fine"]
+    n = g.shape[0] - 1
+    u, v = min(max((x + L.HALF) / (2 * L.HALF) * n, 0), n - 1e-3), min(max((y + L.HALF) / (2 * L.HALF) * n, 0), n - 1e-3)
+    i, j = int(u), int(v)
+    u, v = u - i, v - j
+    return float((g[i, j] * (1 - u) + g[i + 1, j] * u) * (1 - v) + (g[i, j + 1] * (1 - u) + g[i + 1, j + 1] * u) * v)
+
+
+FINE_N = 2017                                    # 32 x 32 landscape pieces of 63 quads, 2.5 m apart
+
+
+def cubic(grid, n):
+    """Bicubic resample of a square grid to n x n, so the 8 m hills get smooth 2.5 m ground."""
+    def one(a):
+        m = a.shape[0]
+        t = np.linspace(0, m - 1, n)
+        i = np.minimum(t.astype(int), m - 2)
+        f = (t - i)[:, None]
+        g = lambda k: a[np.clip(i + k, 0, m - 1)]
+        p0, p1, p2, p3 = g(-1), g(0), g(1), g(2)
+        return p1 + .5 * f * (p2 - p0 + f * (2 * p0 - 5 * p1 + 4 * p2 - p3 + f * (3 * (p1 - p2) + p3 - p0)))
+    return one(one(np.asarray(grid, float)).T).T
+
+
+def fine():
+    """The 8 m hills resampled smoothly to 2.5 m, with small bumps in the wild and ledges on steep rock."""
+    ax = np.linspace(-L.HALF, L.HALF, FINE_N)
+    A, B = np.meshgrid(ax, ax, indexing="ij")
+    up = {k: cubic(H[k], FINE_N) for k in ("ground", "droad", "drail", "trail", "slope", "field")}
+    calm = np.ones_like(A)                                      # building sites stay flat
+    for px, py, hw, hd in PADS:
+        cx, cy = L.W(px, py)
+        calm = np.minimum(calm, smooth(0, 40, np.hypot(np.maximum(np.abs(A - cx) - hw, 0), np.maximum(np.abs(B - cy) - hd, 0))))
+    wild = calm * smooth(3, 14, np.minimum(up["droad"], up["drail"])) * smooth(1, 5, up["trail"]) * (1 - np.clip(up["field"], 0, 1) * .8)
+    h = up["ground"] + wild * (.11 * fbm(A / 9, B / 9, 3, 301) + .5 * np.clip(up["slope"] - .35, 0, 1) * fbm(A / 14, B / 14, 4, 302))
+    H["fine"] = (h - .10 * smooth(1.0, -1.0, up["droad"])).astype(np.float32)      # a little lower under the asphalt
 
 
 # flat building pads: pixel centre, half width, half depth in metres
@@ -184,6 +222,7 @@ def build(col):
     gx, gy = np.gradient(h, STEP)
     H["slope"], H["gx"], H["gy"] = np.hypot(gx, gy), gx, gy
     H["forest"] = forest_density()
+    fine()
     _ground_mesh(col)
     _beyond(col)
     _water(col, level)
@@ -202,6 +241,8 @@ def forest_density():
     f = np.maximum(f, smooth(75, 18, H["dlake"]) * 0.55 * (H["dlake"] > 6))        # lake shore
     f = np.maximum(f, smooth(120, 40, H["driver"]) * 0.8)                          # river banks
     f = np.maximum(f, (H["disland"] < -14) * 0.55)
+    a, b, c, d = L.BLACKPINE
+    f = np.maximum(f, smooth(a - 6, a + 14, px + 30 * n) * smooth(c + 6, c - 14, px + 30 * n) * smooth(b, b + 8, py + 16 * n) * smooth(d, d - 8, py + 16 * n))
     town = (px > 495) & (px < 830) & (py > 305) & (py < 650)
     works = (px > 850) & (px < 1215) & (py > 495) & (py < 760)
     f = np.where(town | works, f * 0.12, f)
@@ -387,10 +428,14 @@ def ribbon(name, path, offs, height, mat, col, keep=None, closed=False):
         nx, ny = ty / ln, -tx / ln
         if i:
             acc += math.dist(path[i - 1], p)
-        for o in offs:
+        u, was = offs[0], None
+        for o in offs:                                                      # u is measured over the surface, so kerbs and slopes do not smear the picture
             x, y = p[0] + nx * o, p[1] + ny * o
-            vs.append((x, y, height(i, x, y)))
-            uv.append((o, acc))
+            v = (x, y, height(i, x, y))
+            u += math.dist(v, was) if was else 0
+            was = v
+            vs.append(v)
+            uv.append((u, acc))
     k = len(offs)
     fs = []
     for i in range(n - 1):
@@ -471,11 +516,13 @@ def _roads(col):
             ok = lambda x, y: not hit(x, y) and float(sample(H["ground"], x, y)) > float(sample(deck, x, y)) - 0.5
             for s in (-1, 1):
                 a, b = s * w, s * (w + 2.0)
-                off = [a, a, b, b] if s > 0 else [b, b, a, a]
-                z = [0.0, 0.32, 0.34, -0.3] if s > 0 else [-0.3, 0.34, 0.32, 0.0]
+                off = [a, a + s * .02, a + s * .035, a + s * .07, a + s * .17, a + s * .185, a + s * .20, b, b]          # a rounded kerb stone, a joint, then the slabs
+                z = [0.0, 0.26, 0.30, 0.32, 0.325, 0.312, 0.325, 0.34, -0.3]
+                if s < 0:
+                    off, z = off[::-1], z[::-1]
                 kk = {"n": 0}
                 def zz(i, x, y, kk=kk, z=z):
-                    v = float(sample(deck, x, y)) + z[kk["n"] % 4]
+                    v = float(sample(deck, x, y)) + z[kk["n"] % 9]
                     kk["n"] += 1
                     return v
                 ribbon(f"Pavement_{name}_{'R' if s > 0 else 'L'}", path, off, zz, kerb, col, ok)

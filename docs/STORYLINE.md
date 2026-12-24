@@ -50,7 +50,7 @@
 | How long a day lasts | A played day is 15 real minutes. 24 key days is about 6 hours, and every optional workday adds 15 minutes |
 | Why he needs the cure | June is scratched as the outbreak begins. Her own blood slows it, but does not stop it |
 | The race | Reach infected neighbours before the sheriff burns them. Once cured, they can join the base |
-| The dogs | Never die at random. One scripted chapter |
+| The dogs | Atlas and Scout, Will's own two dogs, never die at random. One scripted chapter. Every other animal can be killed, street dogs and cats included. The infected ignore animals |
 | Good ending | The cure works. June knows, and forgives him. Both live. The town slowly comes back and the world stays open |
 | Middle ending | The cure works. Will dies saving June. You play a last chapter as grown-up June |
 | Bad ending | June is dead. Will turns. He still walks her to school |
@@ -269,6 +269,24 @@ He tries everything else first, and the player does it with him. The sheriff lau
 - **A day lasts 15 real minutes**, from first light to supper. The 24 key days are about 6 hours together. Optional workdays are the same length. The days between pass in short seasonal scenes, so nobody has to sit through 365 of them.
 - **Every evening ends at the kitchen table.** What you built, what you missed, what June noticed.
 - **You cannot do everything.** Each key day offers more than fits into it. An extra shift is a wall panel. It is also a missed school concert.
+
+### The truck and the family car
+Will has two vehicles, and which one he takes says what kind of day it is.
+
+| | **The work truck** | **The family car** |
+|---|---|---|
+| What | Pinehollow Electric utility truck, two seats | A used five-seat family SUV, dark, nothing special |
+| Where it came from | The company. It was his and Danny's | He bought it the spring June moved in. The woman from the county asked whether he had a car with proper back seats. He had one by the weekend |
+| Used for | Paid jobs all over the valley: line repair, towers, storm calls, hauling | School, groceries, the Hadleys on Thursdays, the lake |
+| What is in it | Tools, ladder, Danny's hard hat, the radio on Danny's station | June's cassettes, a blanket, a first-aid box, five seats for two people |
+| Who rides | Atlas, who still waits at the passenger door | June, in front from Day 248, when she turns thirteen. Scout, everywhere |
+
+- **The valley is made for driving.** Five kilometres from end to end, with paid jobs in every district. Will drives; the player sees him and the car from behind, in third person only.
+- **Why he does not simply leave in it.** The same reason as always: her adoption is not final and he may not take her out of the county. After Day 365 every road out is blocked.
+- **After Day 365 the empty seats matter.** The truck carries more and tows. The family car carries people. Four seats beside the driver is how many Will can bring home in one trip, and there are days with five people waiting.
+- **Both are loud.** An engine or a headlight in a quiet street breaks a routine as surely as a shout does. Parking two streets away and walking is a real choice.
+- **The headlights come on by themselves at dusk.** After Day 365 the player learns to switch them off.
+- **Neither car dies in a script.** Fuel, tyres and dents are the player's own.
 
 ### The 24 key days
 
@@ -671,6 +689,7 @@ Never marked, never explained, no achievement. Found, screenshotted and argued a
 - Kill a person's partner and they lay two places at the table for some weeks. Then one.
 - Birds return first to the streets with living Regulars in them. By Day 480 you can hear which streets were burned.
 - Atlas never barks at Regulars he knew.
+- Nobody ever sits in the middle back seat of the family car. June keeps Danny's old jacket there.
 - The radio on Will's truck is always on Danny's station. If June rides with him, she reaches to change it and stops.
 - From Day 431, Will's reflection is a fraction of a second late.
 - From Day 460, if the player leaves the controller alone, Will starts walking to work.
@@ -755,6 +774,6 @@ We take lessons, not scenes, names, lines or designs.
 
 1. **Romance.** Not planned. A slow, unspoken closeness between Will and Leena is possible and fits. It should never be a reward.
 2. **Tuning.** The endings table and the nine doses need real playtests.
-3. **Age rating.** Written for a mature audience. No violence towards children or dogs is shown on screen.
+3. **Age rating.** Written for a mature audience. No violence towards children is shown on screen, and none towards Atlas and Scout. Other animals can be hunted or hit (decided by Swapnil on 24 December 2026).
 4. **After the good ending.** How much new content the open world gets.
 5. **First slice to build.** Proposal: the prologue at Tower Fourteen, plus the farmhouse. Eleven minutes that prove the look, the movement, the voices and the heartbreak before we build 25 square kilometres.

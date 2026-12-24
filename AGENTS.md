@@ -92,7 +92,7 @@ A clash is: a changed story fact, name, date or ending; two versions of one plac
 - Asset order: model -> textures -> material -> lighting. Look at the result before moving on.
 
 ## Rules: what he wants
-- Speed & efficiency: 60 FPS or more at 1080p output on his PC (Ryzen 5 5500U, integrated Radeon), higher on better PCs, limited to 120 FPS. Measure, never assume.
+- Speed & efficiency: the goal is 90 FPS on the Medium and High presets at 1080p output on his PC (Ryzen 5 5500U, integrated Radeon), higher on better PCs, limited to 120 FPS. Measure with `tools/unreal/run.py tour`, never assume.
 - Breathtaking, realistic with a slightly stylised touch. It must never feel cheap, linear or AI-made.
 - Keyboard and mouse, and controller, both fully supported.
 - Many cinematic cutscenes, all skippable, all subtitled. Graphics presets for weak and strong PCs.

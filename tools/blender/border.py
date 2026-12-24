@@ -86,11 +86,11 @@ def tunnel(M, col, before, after, toe, rot):
     P = lambda x, zz, d: (d, -x, zz)                                      # local: +X runs into the hill
     for (x0, z0), (x1, z1) in zip(arc, arc[1:]):                           # wall above the arch
         if abs(x1 - x0) > 1e-3:
-            b.poly([P(x0, z0, 0), P(x1, z1, 0), P(x1, top(x1), 0), P(x0, top(x0), 0)][::-1], C)
-        b.poly([P(x0, z0, 0), P(x0, z0, deep), P(x1, z1, deep), P(x1, z1, 0)][::-1], C)
-        b.poly([P(x0 * 1.00, z0, -0.45), P(x1, z1, -0.45), P(x1 * 1.09, z1 + (0.55 if z1 > 0 else 0), -0.45), P(x0 * 1.09, z0 + (0.55 if z0 > 0 else 0), -0.45)][::-1], M["stone"])
-        b.poly([P(x0 * 1.09, z0 + (0.55 if z0 > 0 else 0), -0.45), P(x1 * 1.09, z1 + (0.55 if z1 > 0 else 0), -0.45), P(x1 * 1.09, z1 + (0.55 if z1 > 0 else 0), 0), P(x0 * 1.09, z0 + (0.55 if z0 > 0 else 0), 0)][::-1], M["stone"])
-        b.poly([P(x0, z0, -0.45), P(x0, z0, 0), P(x1, z1, 0), P(x1, z1, -0.45)][::-1], M["stone"])
+            b.poly([P(x0, z0, 0), P(x1, z1, 0), P(x1, top(x1), 0), P(x0, top(x0), 0)], C)
+        b.poly([P(x0, z0, 0), P(x0, z0, deep), P(x1, z1, deep), P(x1, z1, 0)], C)
+        b.poly([P(x0 * 1.00, z0, -0.45), P(x1, z1, -0.45), P(x1 * 1.09, z1 + (0.55 if z1 > 0 else 0), -0.45), P(x0 * 1.09, z0 + (0.55 if z0 > 0 else 0), -0.45)], M["stone"])
+        b.poly([P(x0 * 1.09, z0 + (0.55 if z0 > 0 else 0), -0.45), P(x1 * 1.09, z1 + (0.55 if z1 > 0 else 0), -0.45), P(x1 * 1.09, z1 + (0.55 if z1 > 0 else 0), 0), P(x0 * 1.09, z0 + (0.55 if z0 > 0 else 0), 0)], M["stone"])
+        b.poly([P(x0, z0, -0.45), P(x0, z0, 0), P(x1, z1, 0), P(x1, z1, -0.45)], M["stone"])
     for s in (-1, 1):
         b.poly([P(s * (r + 1.4), -2, 0), P(s * hw, -2, 0), P(s * hw, 12.2, 0), P(s * (r + 1.4), 12.2, 0)][::1 if s < 0 else -1][::-1], C)
         b.box(-6.5, s * 13 - 0.6, -2, 0.2, s * 13 + 0.6, 7.5, C)            # wing walls
@@ -98,7 +98,7 @@ def tunnel(M, col, before, after, toe, rot):
             b.cbox(3 + k * 5.5, s * 2.2, 6.95, 1.1, 0.3, 0.14, M["lamp"])
     b.box(-0.6, -hw, 12.2, 1.2, hw, 13.0, C)
     b.box(-0.2, -7.5, 9.1, -0.02, 7.5, 10.5, M["green"])
-    b.poly([P(-r - 1.4, 0, deep), P(r + 1.4, 0, deep), P(r + 1.4, 8, deep), P(-r - 1.4, 8, deep)][::-1], K)
+    b.poly([P(-r - 1.4, 0, deep), P(r + 1.4, 0, deep), P(r + 1.4, 8, deep), P(-r - 1.4, 8, deep)], K)
     o = b.finish("Tunnel_Portal", col)
     o.location, o.rotation_euler = (*toe, z), (0, 0, rot)
     from core import sign
