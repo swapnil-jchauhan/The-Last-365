@@ -21,6 +21,8 @@ Swapnil's Claude subscription ends on 25 December 2026. He continues with ChatGP
 - **Test it:** `tests/play.py` plays the game by itself; see `ARCHITECTURE.md` "Commands".
 - **Lessons that cost time** are in `ARCHITECTURE.md` under "Durable facts": casts in Blueprint text, water collision, one Unreal at a time.
 - **Not done:** sound, dialogue, missions, cutscenes, other traffic, June and the other story characters as playable scenes. Swapnil wants those next, after he has looked at the world.
+- **READ FIRST: `URGENT FIX.md`.** Swapnil's playtest failed on collisions, rifle, controls, camera, animations, animals, stairs and empty scenery. Nothing in it is fixed. The passing live suite did not cover any of it.
+- **`Setup.bat`:** ran to the end on a fresh copy of the repo on this PC (about 6 minutes). Not yet tried on a second PC, and the game was not started from that copy.
 - **Playing:** `Play.bat`. A second PC runs `Setup.bat` once, only for Epic's own template files, which may not be published. Everything else, people and Blender sources included, is in the repo.
 - **Live suite:** 3 of 3 passed, see `tests/TEST_FAILURE_LOG.md`.
 - **Not tested:** a real controller, a second PC, the Epic preset, a whole day played by hand, a packaged .exe.

@@ -107,6 +107,8 @@ Measured on 24 December 2026 on the baseline PC, 1920 x 1080 output, frames per 
 Next steps: thin out the heavy models below, merge small props into fewer draw calls, fewer shadow casters. The game sets the preset itself at start, so choose it in `GameUserSettings.ini` or in the menu before measuring, not with a console command.
 
 ## Known soft spots and open items
+**Read `URGENT FIX.md` first.** It lists what failed in the first real playtest, and it comes before everything below.
+
 - **Frame rate** is below the 90 FPS goal on the baseline PC. See "Frame rate" for the measured numbers and what to try next.
 - **Golden spikes** stand in the sky behind the west end of Main Street on High (seen from map position -330, 316, looking east, far left). Cause not looked for yet.
 - **Heavy models** still to thin out: hospital 112,658 triangles, tanker and semi truck 54,000 each, school 45,850, bus 27,000.

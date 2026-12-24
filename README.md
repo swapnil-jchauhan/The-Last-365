@@ -4,7 +4,7 @@ A realistic, story-driven, third-person open-world game for Windows PC, built in
 
 Will Tolliver has one year before his whole town turns. He works, builds and pretends everything is fine, while hiding from the girl he adopted that he caused her father's death.
 
-**Status:** the world is playable: the whole town of Pinehollow, its people and animals, driving, swimming, day and night, three key days. Missions, dialogue, sound and cutscenes are not built yet.
+**Status:** the world is playable: the whole town of Pinehollow, its people and animals, driving, swimming, day and night, three key days. Missions, dialogue, sound and cutscenes are not built yet. The first playtest found serious faults: see [URGENT FIX.md](<URGENT FIX.md>).
 
 ## Play
 **Double-click `Play.bat`.** On a second PC run `Setup.bat` once first (see "Setup for a second PC").
