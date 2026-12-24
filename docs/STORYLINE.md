@@ -603,8 +603,8 @@ The player may walk with him as often as they like. The credits only begin when 
 | 8 | 184 | The lawyer's money | A generator, months early | The paper is in the sheriff's file on Day 458 |
 | 9 | 285 | The pharmacist's secret | Riot, or quiet | Who has clean water on Day 365 |
 | 10 | 320 | Hospital or homes | Who freezes | Which equipment survives for Leena |
-| 11 | 365 | The one thing you did not check | It is how he gets in | June's hand |
-| 12 | 345 | The list | Who is inside at midnight | Who you meet outside, afterwards |
+| 11 | 345 | The list | Who is inside at midnight | Who you meet outside, afterwards |
+| 12 | 365 | The one thing you did not check | It is how he gets in | June's hand |
 | 13 | 366+ | Kill or go round | Kill: safe streets. Go round: danger | The Ledger. The cure. The ending |
 | 14 | 393 | Owen at the water | Seconds | He holds a door on Day 482, or he does not |
 | 15 | 402 | Atlas or the family | One of them | June asks, once, which you would choose again |
