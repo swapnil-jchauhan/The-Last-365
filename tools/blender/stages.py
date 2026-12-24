@@ -23,7 +23,11 @@ def _save():
 
 
 def land():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    if "Landscape" not in bpy.data.collections:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+    for nm in ("ground", "far_mountains"):                    # so an edited recipe is used; the border stage must follow
+        if nm in bpy.data.materials:
+            bpy.data.materials.remove(bpy.data.materials[nm])
     T.build(collection("Landscape", clear=True))
     light.setup()
     _save()
@@ -117,3 +121,16 @@ def parade(folder):
         x, y = k % 5 * 24, -(k // 5) * 60
         light.shot(os.path.join(folder, f"p{k:02d}.jpg"), (x - 9.5, y - 17.5, 2.6), (x, y, 2.9), 27, (640, 400))
     return False
+
+
+def border():
+    _load()
+    import border as Bd
+    Bd.build()
+
+
+def power():
+    _load()
+    import power as Pw
+    Pw.build()
+    _save()

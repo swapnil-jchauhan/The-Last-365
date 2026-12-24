@@ -92,8 +92,11 @@ def rim(x, y):
     t = smooth(66, 8, d)
     h = t * (78 + 46 * fbm(x / 330, y / 330, 4, 62))
     h += 22 * t * (1 - t) * 2 * fbm(x / 48, y / 48, 4, 64, ridged=True)            # gullies and ribs
-    ledge = h / 17.0
-    return 0.45 * h + 0.55 * 17.0 * (np.floor(ledge) + smooth(0.35, 0.85, ledge % 1))
+    tilt = 13 * fbm(x / 210, y / 210, 3, 65)                                      # ledges wander, so they never read as stripes
+    ledge = (h + tilt * t) / 19.0
+    step = 19.0 * (np.floor(ledge) + smooth(0.30, 0.90, ledge % 1)) - tilt * t
+    keep = 0.62 + 0.3 * fbm(x / 120, y / 120, 3, 66)
+    return np.maximum(0, keep * h + (1 - keep) * step) * smooth(0, 0.02, t)
 
 
 def sample(grid, x, y):
@@ -242,7 +245,7 @@ def ground_material():
     macro = n.noise(pos, 0.006, 5)
     mid = n.noise(pos, 0.07, 4)
     fine = n.noise(pos, 0.45, 4)
-    lush, pale = n.tint(F["grass"]["diff"], pos, 2.1, "56702f"), n.tint(F["grass"]["diff"], pos, 3.3, "8f8c4a")
+    lush, pale = n.tint(F["grass"]["diff"], pos, 2.1, "56702f"), n.tint(F["grass"]["diff"], pos, 3.3, "7c8344")
     grass = n.mix(lush, pale, n.math("MULTIPLY", n.math("SUBTRACT", n.math("ADD", macro, n.math("MULTIPLY", fine, 0.5)), 0.48), 2.2, True))
     grass = n.mix(grass, n.mix((0.62, 0.62, 0.62, 1), (1.22, 1.18, 1.1, 1), mid), 0.8, "MULTIPLY")
     wood = n.mix(n.tint(F["forest"]["diff"], pos, 2.6, "4a4228"), lush, n.math("MULTIPLY", n.math("SUBTRACT", fine, 0.45), 3.0, True))
@@ -251,7 +254,7 @@ def ground_material():
     zed = n.new("ShaderNodeSeparateXYZ")
     n.link(pos, zed.inputs[0])
     band = n.math("ADD", n.math("MULTIPLY", zed.outputs[2], 0.16), n.math("MULTIPLY", mid, 1.6))
-    stone = n.mix(stone, (0.55, 0.53, 0.50, 1), n.math("MULTIPLY", n.math("GREATER_THAN", n.math("SINE", n.math("MULTIPLY", band, 6.0)), 0.25), 0.7), "MULTIPLY")
+    stone = n.mix(stone, (0.55, 0.53, 0.50, 1), n.math("MULTIPLY", n.math("SINE", n.math("ADD", n.math("MULTIPLY", band, 3.1), n.math("MULTIPLY", macro, 9.0))), 0.38, True), "MULTIPLY")
     beach = n.tint(F["sand"]["diff"], pos, 6.0, "c9b187", 0.9)
     edge = lambda mask: n.math("MULTIPLY", n.math("ADD", mask, n.math("MULTIPLY", n.math("SUBTRACT", mid, 0.5), 0.55)), 1.0, True)
     col = n.mix(grass, wood, edge(forest))

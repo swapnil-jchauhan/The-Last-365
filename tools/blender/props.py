@@ -17,7 +17,7 @@ def mats():
         rust=flat("rust", "6b3a22", 0.9, 0.2, wear=0.3), red=flat("paint_red", "9a241c", 0.45), white=flat("paint_white", "e9e7e0", 0.5), green=flat("paint_green", "2f5a3c", 0.5), blue=flat("paint_blue", "2c5273", 0.45),
         yellow=flat("paint_yellow", "d9a321", 0.45), orange=flat("paint_orange", "c75c1e", 0.5), porcelain=flat("porcelain", "7a4a35", 0.25), plank=textured("planks", "weathered_brown_planks", 1.8, "7a6047", 0.5),
         grey_plank=textured("planks_grey", "weathered_brown_planks", 1.8, "8f8a80", 0.7), hay=textured("hay", "forrest_ground_03", 0.7, "b8944a", 0.75), canvas=flat("canvas", "8a7f5c", 0.9), canvas2=flat("canvas_blue", "4c6a7a", 0.9),
-        lamp=arch.window_glass("H_lit", 1), wire=flat("wire", "101112", 0.7), beacon=flat("beacon", "ff3b20", 0.3, emit=6.0))
+        fence=arch.siding("fence_boards", "8a7258", True), lamp=arch.window_glass("H_lit", 1), wire=flat("wire", "101112", 0.7), beacon=flat("beacon", "ff3b20", 0.3, emit=6.0))
     return M
 
 
@@ -210,8 +210,6 @@ def semi(b, tanker=False):
     for s in (-1, 1):
         b.cyl(4.15, s * 1.25, .9, 3.8, .09, b.M["chrome"], n=10); b.push((4.6, s * 1.12, .45)); b.box(-.75, -.25, 0, .75, .25, .5, b.M["chrome"]); b.pop()
     if tanker:
-        for i in range(14):
-            pass
         n = 20; a = [2 * math.pi * i / n for i in range(n + 1)]; P = lambda x, r, t: (x, r * math.cos(t), 2.35 + r * .92 * math.sin(t))
         for (x0, r0), (x1, r1) in (((-7.0, .8), (-6.7, 1.2)), ((-6.7, 1.2), (2.4, 1.2)), ((2.4, 1.2), (2.7, .8))):
             for i in range(n):
@@ -369,7 +367,7 @@ def ranch(b, ln=3.0):
 
 
 def board_fence(b, ln=2.4):
-    W = b.M["plank"]
+    W = b.M["fence"]
     for i in range(16):
         x = -ln / 2 + i * ln / 16
         b.box(x + .004, -.012, .04, x + ln / 16 - .004, .012, 1.75 + b.rnd.uniform(-.015, .015), W)
@@ -480,8 +478,19 @@ def tent(b):
         b.tube((s * 1.1, 0, 1.5), (s * 2.1, 0, 0), .008, b.M["white"], 3)
 
 
+def bent(st, k=4):
+    """Hull stations smoothed into a curve."""
+    p = [st[0]] + list(st) + [st[-1]]
+    out = []
+    for a, b_, c, d in zip(p, p[1:], p[2:], p[3:]):
+        for i in range(k):
+            t = i / k
+            out.append(tuple(.5 * (2 * b_[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b_[j] + 4 * c[j] - d[j]) * t * t + (3 * b_[j] - a[j] - 3 * c[j] + d[j]) * t ** 3) for j in range(3)))
+    return out + [st[-1]]
+
+
 def rowboat(b):
-    st = [(-1.9, .55, .10), (-1.0, .72, .02), (.3, .72, 0), (1.3, .5, .08), (2.0, .04, .30)]
+    st = bent([(-1.9, .55, .10), (-1.0, .72, .02), (.3, .72, 0), (1.3, .5, .08), (2.0, .04, .30)])
     R = [[(x, -w, .55), (x, -w * .72, z + .05), (x, 0, z), (x, w * .72, z + .05), (x, w, .55)] for x, w, z in st]
     for A, B in zip(R, R[1:]):
         for i in range(4):
@@ -494,12 +503,12 @@ def rowboat(b):
 
 
 def motorboat(b):
-    st = [(-2.6, 1.0, .1), (-1, 1.1, .05), (.8, 1.0, .05), (2.0, .6, .3), (2.9, .05, .7)]
+    st = bent([(-2.6, 1.0, .1), (-1, 1.1, .05), (.8, 1.0, .05), (2.0, .6, .3), (2.9, .05, .7)])
     R = [[(x, -w, 1.0 + max(0, x) * .08), (x, -w * .8, z + .2), (x, 0, z), (x, w * .8, z + .2), (x, w, 1.0 + max(0, x) * .08)] for x, w, z in st]
     for A, B in zip(R, R[1:]):
         for i in range(4):
             b.poly([A[i], A[i + 1], B[i + 1], B[i]], b.M["paint2"] if i in (1, 2) else b.M["paint"])
-    b.poly(R[0][::-1], b.M["paint"]); b.poly([R[2][0], R[3][0], R[4][0], R[4][4], R[3][4], R[2][4]], b.M["white"]); b.box(-2.55, -.95, .5, .8, .95, .55, b.M["plank"])
+    b.poly(R[0][::-1], b.M["paint"]); fd = [r for r in R if r[0][0] >= .75]; b.poly([r[0] for r in fd] + [r[4] for r in fd[::-1]], b.M["white"]); b.box(-2.55, -.95, .5, .8, .95, .55, b.M["plank"])
     b.poly([(.8, -.85, 1.05), (.8, .85, 1.05), (.45, .75, 1.6), (.45, -.75, 1.6)], b.M["vglass"]); b.cbox(-1.0, -.4, .55, .5, .5, .5, b.M["white"]); b.cbox(-1.0, .4, .55, .5, .5, .5, b.M["white"]); b.cbox(-2.75, 0, .5, .35, .35, .8, b.M["black"])
 
 
@@ -594,9 +603,9 @@ def build_kit():
     v, p = collection("Kit_Vehicles", K, clear=True), collection("Kit_Props", K, clear=True)
     for nm, fn in VEHICLES.items():
         b = Arch(M); fn(b); o = b.finish("V_" + nm, v)
-        o.data.shade_auto_smooth(angle=0.6) if hasattr(o.data, "shade_auto_smooth") else smooth_by_angle(o)
+        smooth_by_angle(o)
     for nm, fn in PROPS.items():
-        b = Arch(M, len(nm)); fn(b); b.finish("P_" + nm, p)
+        b = Arch(M, len(nm)); fn(b); smooth_by_angle(b.finish("P_" + nm, p))
     scan("fire_hydrant", "P_hydrant", p, 2500); scan("stone_fire_pit", "P_firepit", p, 3000); scan("covered_car", "P_covered_car", p, 6000)
 
 

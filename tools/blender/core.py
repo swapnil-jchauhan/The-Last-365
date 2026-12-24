@@ -652,6 +652,7 @@ def scan(asset, name, col, tris=2500, size=None):
     bpy.ops.import_scene.gltf(filepath=main_file)
     new = [o for o in bpy.data.objects if o not in before]
     parts = [o for o in new if o.type == "MESH"]
+    empties = [o for o in new if o.type != "MESH"]        # joining frees the other meshes, so never touch those again
     bpy.ops.object.select_all(action="DESELECT")
     for o in parts:
         o.select_set(True)
@@ -677,9 +678,8 @@ def scan(asset, name, col, tris=2500, size=None):
     for c_ in list(ob.users_collection):
         c_.objects.unlink(ob)
     col.objects.link(ob)
-    for o in new:
-        if o != ob and o.name in bpy.data.objects:
-            bpy.data.objects.remove(o)
+    for o in empties:
+        bpy.data.objects.remove(o)
     return ob
 
 

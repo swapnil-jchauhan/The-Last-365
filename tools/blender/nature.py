@@ -117,8 +117,8 @@ def pine(name, seed, h, hi, M, col, spread=0.21, bare=0.10):
         ln = reach(tt) * (R.uniform(0.86, 1.16) if i % 3 else R.uniform(0.45, 0.8))
         ca, sa = math.cos(ang), math.sin(ang)
         out = Vector((ca, sa, 0))
-        lift = -0.22 + 0.80 * tt + R.uniform(-0.16, 0.16)
-        roll = R.uniform(-0.7, 0.7) if hi else R.choice((-1, 1)) * R.uniform(0.5, 0.9)
+        lift = -0.30 + 0.85 * tt + R.uniform(-0.30, 0.30)
+        roll = R.uniform(-1.15, 1.15) if hi else R.choice((-1, 1)) * R.uniform(0.5, 0.9)
         side = Vector((-sa * math.cos(roll), ca * math.cos(roll), math.sin(roll)))
         strip(b, M["pine"], out * r0 * 0.5 + Vector((0, 0, z)), out, side, ln, (ln * 0.72 + 0.35) * (1 if hi else 1.5), 3 if hi else 1, R.uniform(0.14, 0.30), lift)
     for k in range(3):                                            # the leader at the top
@@ -273,7 +273,7 @@ def wheat_patch(name, seed, M, col):
     return b.finish(name, col, lambda p: Vector((0, -0.25, 1)).normalized())
 
 
-TREES = [("pine", dict(h=19)), ("pine", dict(h=25, spread=0.165)), ("pine", dict(h=13, spread=0.25)),
+TREES = [("pine", dict(h=19)), ("pine", dict(h=24, spread=0.205)), ("pine", dict(h=13, spread=0.25)),
          ("oak", dict(h=13, width=0.42)), ("maple", dict(h=11, leaf="gold")), ("birch", dict(h=12, leaf="light", bark="birch", width=0.26, trunk=0.36))]
 
 
@@ -425,7 +425,7 @@ def grow(col, seed=5):
     P = np.concatenate(P)
     gx_, gy_ = T.sample(H["gx"], P[:, 0], P[:, 1]), T.sample(H["gy"], P[:, 0], P[:, 1])
     slope = np.hypot(gx_, gy_)
-    ok = (slope > 1.15) & (rs.rand(len(P)) < 0.42) & (T.sample(H["droad"], P[:, 0], P[:, 1]) > 16) & (T.sample(H["driver"], P[:, 0], P[:, 1]) > 34) & (T.sample(H["drail"], P[:, 0], P[:, 1]) > 16)
+    ok = (slope > 1.0) & (rs.rand(len(P)) < 0.72) & (T.sample(H["droad"], P[:, 0], P[:, 1]) > 16) & (T.sample(H["driver"], P[:, 0], P[:, 1]) > 34) & (T.sample(H["drail"], P[:, 0], P[:, 1]) > 16)
     P, down = P[ok], np.arctan2(-gy_[ok], -gx_[ok]) + math.pi / 2
     pc = _drop(P[:, 0], P[:, 1])
     pick = rs.choice([0, 1, 1, 2], len(P))
