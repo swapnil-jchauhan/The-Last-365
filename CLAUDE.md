@@ -91,13 +91,48 @@ A clash is: a changed story fact, name, date or ending; two versions of one plac
 - Maps and assets are binary and cannot be merged. Pull first, and check that the partner is not editing the same map.
 - Asset order: model -> textures -> material -> lighting. Look at the result before moving on.
 
+## Rules: 3D assets, animation, physics, audio & build order (STRICT)
+
+### 1. Code-to-3D is DEAD LAST priority (HARD RULE)
+Never procedurally code 3D models (animals, cars, trees, grass, buildings, props, weapons, or characters) in Python/Blender when a real model exists. Follow this exact source priority order:
+1. **Fab (`fab.com`, Epic's free Unreal Engine library & Quixel Megascans):** Primary source for photorealistic trees, dense grass and foliage, rocks, roads, modular buildings, environment packs, Epic's free **Game Animation Sample (Motion Matching)**, and **MetaHumans** (with optimized LODs).
+2. **Sketchfab (free downloadable CC0 / CC-BY):** Primary source for realistic vehicles, rigged animals (dogs, sheep, cows, horses, wolves, bears, deer, etc.), weapons, furniture, props, and hero buildings.
+3. **Poly Haven (CC0):** Keep ON strictly for **PBR textures/materials, HDRIs, and scanned rocks/props**. Do not rely on Poly Haven alone for cars, rigged animals, or characters.
+4. **Humans & NPCs:** Use realistic, properly rigged, high-polygon human meshes with complex anatomical bone structures — Epic **MetaHumans** (strictly LOD-optimized for VRAM) for key story characters and properly rigged **Fab / Sketchfab / Microsoft Rocketbox** human models for crowd NPCs. Never build tube/stick-figure coded humans or animals.
+5. **Code-to-3D (LAST RESORT ONLY):** Write procedural Blender/Python mesh code **only** after searching Fab, Sketchfab, and free CC0/CC-BY libraries and confirming no usable model exists anywhere. Log why in `logs/`.
+
+### 2. Autonomous visual model selection (do not irritate the developer)
+- Search Sketchfab, Fab, and free CC0/CC-BY libraries yourself.
+- Visually inspect candidate models (thumbnails, preview renders, topology/rig checks, or your own Blender/Unreal screenshots), rank them on realism, rigging quality, poly budget, and licence (CC0 / CC-BY / Fab Standard Free), and pick the best ones autonomously without pestering the developer for every asset.
+- Record all model credits and licences in `README.md`.
+- **Visual honesty:** Never rubber-stamp broken screenshots (clipped bodies, twisted animal necks, floating weapons, low-poly blobs, sideways tires). Inspect close-up eye-level frames critically and fix or replace broken assets before calling anything done.
+
+### 3. Animations, controls, ragdoll physics & vehicles
+- **Motion-captured quality everywhere:** Zero single-clip montage-swap hacks (`PlaySlotAnimationasDynamicMontage` swapping raw clips by speed). Use Epic's free **Game Animation Sample (Motion Matching)** or proper Unreal **BlendSpaces + State Machines** paired with **Mixamo** motion-captured animations across Will **and** all NPCs (walking, running, sprinting, smooth directional turns, starts, stops, crouching, jumping, fence vaulting/mantling, swimming, aiming, reloading).
+- **GTA 5-style ragdoll physics (GPU/CPU optimized):** When Will or any NPC jumps/falls hard, hits an obstacle at speed, gets struck by a car, or gets shot, trigger responsive Unreal Physics Asset + Physical Animation ragdoll physics with natural recovery — tuned to run smoothly on the baseline GPU/CPU.
+- **Solid collisions & real sockets:** Every wall, fence, building, vehicle, animal, and NPC must have solid, reliable collision (convex/box simple collision — never thin single-sided complex-only walls or `NoCollision` ghosts on dogs, cars, or NPCs). Attach the rifle and all gear strictly to proper skeletal mesh **Sockets** (`hand_r`, `spine_03`, etc.), never hardcoded offset hacks.
+- **Vehicles & GTA-style compressible damage boxes:** Use realistic Chaos Vehicle handling and suspension tuning plus **compressible damage-box deformation** (localized impact-zone mesh denting/crumpling, detachable bumpers/hoods/doors, glass shatter, and wheel damage — close to soft-body feel without BeamNG CPU cost).
+
+### 4. Audio, voices & lip-sync
+- **Voices:** Distinct, natural voice for every speaking character (with breaths, pacing, and zero robotic delivery) using **Fish Audio** during development/prototyping. Check Fish Audio's commercial terms before any public release, or render final commercial-safe lines using a commercial plan or local open-source TTS (**Kokoro-82M / Chatterbox / F5-TTS**).
+- **Sound effects & world ambience:** Pull studio-grade, free, commercial-safe audio libraries first — **Sonniss GDC Game Audio Bundles** (100+ GB free royalty-free footsteps, guns, cars, weather, animals, foley) plus **Freesound.org (CC0)** and **Pixabay SFX** — supplemented by custom generated SFX layers only where libraries have a gap.
+- **Lip-sync:** Drive facial and jaw movement automatically from character voice audio using **NVIDIA Audio2Face** (free Unreal plugin) or **OVRLipSync** — never manual mouth-movement hacks.
+
+### 5. Build order & 25 km² optimization (Sandbox FIRST, Story SECOND)
+- **Non-negotiable scope:** Keep **Unreal Engine 5.8.4** and the full **5 x 5 km (25 km²) Pinehollow map**, designed to scale into a **20 to 30 hour story** (no shrinking the world or switching engines).
+- **Relentless optimization for the baseline PC** (Ryzen 5 5500U, Radeon Vega 7 iGPU, 3 GB UMA VRAM buffer, 21 GB dual-channel RAM): Treat performance as an optimization engineering problem (the PC runs GTA 5 at 60 FPS and BeamNG at 40 FPS). Use **World Partition streaming, strict LODs and HLODs, GPU instancing, distance culling, texture streaming budgets sized for 3 GB VRAM, pooled NPCs, and lightweight/baked lighting (avoiding heavy Lumen/Nanite overhead on Low/Medium/High)**.
+- **Required build sequence (do not skip ahead):**
+  1. **Phase 1 — Farmhouse Sandbox Perfection:** Make the area around Will's farmhouse genuinely fun and polished first: zero clipping, solid collisions, smooth motion-captured movement/controls/vaulting, GTA 5 ragdoll physics, real Sketchfab/Fab vehicles with compressible damage boxes, real rigged animals, real dense trees/grass/roads, and real rigged NPCs that are fun to bump into and interact with.
+  2. **Phase 2 — Full 5 x 5 km World Rebuild:** Rebuild Pinehollow across all 25 km² using real Fab/Sketchfab assets, Poly Haven materials, real spline roads flush with terrain, and full streaming optimization.
+  3. **Phase 3 — Prologue + Day 0 + Playable Chapter 1:** Only once the sandbox and world feel great, implement the Prologue (Tower Fourteen), Day 0, and Chapter 1 with voices, SFX, lip-sync, missions, and cutscenes — then scale up toward the full 20 to 30 hour story.
+
 ## Rules: what he wants
-- Speed & efficiency: the goal is 90 FPS on the Medium and High presets at 1080p output on his PC (Ryzen 5 5500U, integrated Radeon), higher on better PCs, limited to 120 FPS. Measure with `tools/unreal/run.py tour`, never assume.
+- Speed & efficiency: the goal is smooth, high frame rates (targeting up to 90 FPS on Medium and High presets at 1080p on his PC: Ryzen 5 5500U, Vega 7 iGPU, 3 GB UMA VRAM, 21 GB dual-channel RAM; capped at 120 FPS on stronger PCs) through real UE5 optimization (World Partition, LODs/HLODs, instancing, VRAM budgeting). Measure with `tools/unreal/run.py tour`, never assume.
 - Breathtaking, realistic with a slightly stylised touch. It must never feel cheap, linear or AI-made.
 - Keyboard and mouse, and controller, both fully supported.
 - Many cinematic cutscenes, all skippable, all subtitled. Graphics presets for weak and strong PCs.
 - Story follows `docs/STORYLINE.md`. Do not change an agreed story decision without asking him.
-- Free tools and assets only. Models: CC0 or CC-BY, with credits recorded. Voices: Fish Audio, a distinct voice for every character, no poor-quality audio.
+- Free tools and assets only. Models: Fab (free Unreal library / Quixel Megascans) and Sketchfab (CC0 or CC-BY) first, Poly Haven for PBR materials/HDRIs, code-to-3D dead last — with all credits recorded in `README.md`. Audio: Fish Audio (or commercial-safe TTS before release) for distinct voices, Sonniss GDC / Freesound CC0 for SFX, and Audio2Face / OVRLipSync for lip-sync.
 - No adverts and no in-app purchases.
 - No invented actions or claims. His own words are the task.
 - Smart behaviour from structure or the model, NEVER brittle keyword gates.
