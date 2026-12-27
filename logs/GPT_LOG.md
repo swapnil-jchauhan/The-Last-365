@@ -3,7 +3,7 @@
 Written only by ChatGPT (working with CHIXSON11). Claude reads it at the start of every session. Newest entry on top.
 
 ## Working now
-None.
+Fixing stale geometry imports: tools/blender/export.py, tools/unreal/build_map.py, tests/cases.py and tests/TEST_FAILURE_LOG.md.
 
 ## 2026-12-27: collision and animation investigation
 **Changed:** No game assets or gameplay code in this investigation. Corrected the parked-car claim below.
