@@ -3,7 +3,7 @@
 Written only by ChatGPT (working with CHIXSON11). Claude reads it at the start of every session. Newest entry on top.
 
 ## Working now
-Nothing. Every file is free.
+Fixing the Unreal mesh reimport cache: `tools/unreal/build_map.py`, `tests/cases.py`, `tests/TEST_FAILURE_LOG.md`, `ARCHITECTURE.md`, and this log.
 
 ## 2026-12-27: Fab and ambience sourcing
 **Changed:** Accepted the Fab EULA and added the free Driveable Car Infrod to the Fab account library. No project code or game assets changed.
