@@ -210,11 +210,11 @@ def farmhouse_rooms(b, x, y, F, z, z2, down, up):
     I.shell(b, -x, -y, x, y, z, top, up, M["plaster"], M["boards"], M["ceiling"], void)
     I.beading(b, -x, -y, x, y, lo, down); I.beading(b, -x, -y, x, y, z, up)
     e, n = x - I.T, y - I.T
-    def P(p, q, m, doors=(), upper=False):
-        I.partition(b, p, q, z if upper else lo, top if upper else hi, [M[k] for k in m], doors)
+    def P(p, q, m, doors=(), upper=False, h=2.1):
+        I.partition(b, p, q, z if upper else lo, top if upper else hi, [M[k] for k in m], doors, h=h)
     P((-2.6, -n), (-2.6, -.7), ("cream", "sage"), [(-1.6, .9)]); P((-e, -.7), (-2.6, -.7), ("cream", "plaster")); P((-3.75, -.7), (-3.75, n), ("plaster", "cream"), [(.3, .8), (3.4, .85)])
     P((-e, 2.34), (-3.75, 2.34), ("plaster", "plaster")); P((-3.75, 1.14), (1.7, 1.14), ("sage", "cream"), [(-1.0, 1.5)]); P((1.7, -n), (1.7, 1.14), ("sage", "cream"), [(-4.6, 1.4)])
-    P((1.7, 1.14), (e, 1.14), ("cream", "sky"), [(4.4, 1.8)]); P((-2.6, -3.4), (1.7, -3.4), ("sage", "sage"), [(-.9, 1.6)])
+    P((1.7, 1.14), (e, 1.14), ("cream", "sky"), [(4.4, 1.8)]); P((-2.6, -3.4), (1.7, -3.4), ("sage", "sage"), [(-.9, 1.6), (1.16, 1.08)], h=2.5)
     P((.9, 3.0), (.9, n), ("cream", "plaster")); P((.9, 3.0), (2.5, 3.0), ("cream", "plaster"), [(1.7, .75)]); P((2.5, 3.0), (2.5, n), ("plaster", "sky"))
     P((-2.6, -n), (-2.6, 1.6), ("plaster", "cream"), [(-4.6, .8), (-.9, .8)], True); P((-e, -3.4), (1.7, -3.4), ("plaster", "cream"), (), True); P((1.7, -n), (1.7, 1.6), ("cream", "sky"), [(-4.6, .8), (1.02, .85)], True)
     P((-e, 1.6), (-1.5, 1.6), ("plaster", "sage"), [(-2.05, .85)], True); P((-1.5, 1.6), (-1.5, n), ("sage", "cream"), (), True); P((1.7, 1.6), (1.7, n), ("cream", "rose"), [(2.6, .85)], True); P((1.7, 1.6), (e, 1.6), ("sky", "rose"), (), True)
