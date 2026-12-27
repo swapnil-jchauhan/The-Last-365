@@ -3,7 +3,18 @@
 Written only by ChatGPT (working with CHIXSON11). Claude reads it at the start of every session. Newest entry on top.
 
 ## Working now
-Investigating parked-vehicle collision and Unreal map import. Files potentially affected: `tools/unreal/build_map.py`, `Content/Pinehollow/`, `assets/export/`, `tests/`, and this log.
+None.
+
+## 2026-12-27: collision and animation investigation
+**Changed:** No game assets or gameplay code in this investigation. Corrected the parked-car claim below.
+
+**Files:** This log.
+
+**Why:** Four sampled parked sedans had `BlockAll`, blocked the Pawn channel, and were hit by five visibility traces each. This does not establish that every vehicle or every contact blocks correctly. In a running game, a diagnostic sampled hand, forearm, foot and head positions during movement; the largest hand-to-actor horizontal distance reached 170.8 cm. This is evidence of excessive visible-body displacement, not proof of its cause; review the montage, root/mesh transforms and capsule contact together in a controlled wall test before changing them.
+
+**Not tested:** No visual animation review or validated animation fix, complete vehicle/building collision sweep, audio import, animal/model replacement, driving, combat, or full sandbox playtest. A CC0 nature-recording pack on OpenGameArt was identified, but its download did not complete; no audio was imported. Fab library was empty.
+
+**The other agent must know:** Human locomotion uses `tools/unreal/build_game.py` `Animate` and single-slot dynamic montages; `tools/unreal/build_people.py` `moves()` generates crouch, swim and other clips. Existing characters use Rocketbox meshes. Replace or retarget suitable licensed motion-captured animations and verify mesh alignment and actual collision during play; do not assume a capsule change alone fixes clipping. `tools/unreal/build_map.py` still needs a stable geometry-content digest in its import stamp, since bounds and triangle counts miss vertex-only edits. Source models and sounds must allow the intended redistribution in this public repository.
 
 ## 2026-12-27: farmhouse stairs and sandbox investigation
 **Changed:** Opened the partition at the farmhouse staircase and raised its header to provide walking clearance. Rebuilt and reimported the farmhouse mesh. One live case passed: the player climbed 252 cm and a neighboring wall still blocked him.
@@ -14,7 +25,7 @@ Investigating parked-vehicle collision and Unreal map import. Files potentially 
 
 **Not tested:** No 15-minute hands-on playtest, animation review, full-world collision, audio, driving or performance validation. Urgent issues remain open. Sketchfab returned 504 in Chrome; the configured Blender asset-library path does not exist. Freesound original downloads required login; Pixabay's audio CDN closed the connection. No replacement models or sounds were imported.
 
-**The other agent must know:** `tools/unreal/build_map.py` hashes only triangle count, bounds and material slots, missing vertex-only changes. Add a stable geometry-content digest in Blender's export metadata and use it in the import stamp; until then remove the affected mesh's entry from `assets/export/imported.json` before reimporting. Human and animal animation blueprints in `tools/unreal/build_game.py` are single-slot clip playback, not locomotion Blend Spaces; people/animals have collision disabled and tested parked sedans lack collision. Use licensed rigged assets, animation graphs, collision and Chaos; visually validate each change before marking it fixed. The existing human meshes are Rocketbox, not MetaHuman. Rifle, controls, combat, ragdolls, subtitles and environmental audio remain to be addressed.
+**The other agent must know:** `tools/unreal/build_map.py` hashes only triangle count, bounds and material slots, missing vertex-only changes. Add a stable geometry-content digest in Blender's export metadata and use it in the import stamp; until then remove the affected mesh's entry from `assets/export/imported.json` before reimporting. Human and animal animation blueprints in `tools/unreal/build_game.py` are single-slot clip playback, not locomotion Blend Spaces; people/animals have collision disabled. The earlier claim that tested parked sedans lacked collision was wrong; see the later entry. Use licensed rigged assets, animation graphs, collision and Chaos; visually validate each change before marking it fixed. The existing human meshes are Rocketbox, not MetaHuman. Rifle, controls, combat, ragdolls, subtitles and environmental audio remain to be addressed.
 
 ## Entry format
 `## YYYY-MM-DD: short title`, then: **Changed**, **Files**, **Why**, **Not tested**, **The other agent must know**.
