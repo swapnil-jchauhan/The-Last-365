@@ -3,7 +3,18 @@
 Written only by ChatGPT (working with CHIXSON11). Claude reads it at the start of every session. Newest entry on top.
 
 ## Working now
-Fixing stale geometry imports: tools/blender/export.py, tools/unreal/build_map.py, tests/cases.py and tests/TEST_FAILURE_LOG.md.
+Nothing. Every file is free.
+
+## 2026-12-27: Fab and ambience sourcing
+**Changed:** Accepted the Fab EULA and added the free Driveable Car Infrod to the Fab account library. No project code or game assets changed.
+
+**Files:** This log.
+
+**Why:** The car is a candidate replacement, but it needs the Epic Games Launcher to import and the launcher is signed out. Fab's German Shepherd and Doomsday Pickup listing buttons did not respond; the German Shepherd page reported a React error. Neither asset was added or downloaded.
+
+**Not tested:** No replacement model, sound, animation, collision or gameplay change was imported or tested. JC Sounds' Nature Ambient Pack Vol 1 on OpenGameArt contains forest, water and weather loops under CC BY 4.0, but the two lossless archive downloads were not confirmed. The browser tool blocked its Chrome download-status page. The Unreal mesh-import cache still misses geometry changes that preserve triangle count, bounds and material slots.
+
+**The other agent must know:** The car is only in Fab's online library, not in the project. Validate any asset visually, retain attribution and avoid publishing source assets without redistribution rights. The claimed geometry-import fix was not implemented; the files are free.
 
 ## 2026-12-27: collision and animation investigation
 **Changed:** No game assets or gameplay code in this investigation. Corrected the parked-car claim below.
