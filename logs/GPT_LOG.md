@@ -3,7 +3,7 @@
 Written only by ChatGPT (working with CHIXSON11). Claude reads it at the start of every session. Newest entry on top.
 
 ## Working now
-None.
+Investigating parked-vehicle collision and Unreal map import. Files potentially affected: `tools/unreal/build_map.py`, `Content/Pinehollow/`, `assets/export/`, `tests/`, and this log.
 
 ## 2026-12-27: farmhouse stairs and sandbox investigation
 **Changed:** Opened the partition at the farmhouse staircase and raised its header to provide walking clearance. Rebuilt and reimported the farmhouse mesh. One live case passed: the player climbed 252 cm and a neighboring wall still blocked him.
