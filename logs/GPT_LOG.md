@@ -3,7 +3,7 @@
 Written only by ChatGPT (working with CHIXSON11). Claude reads it at the start of every session. Newest entry on top.
 
 ## Working now
-Open world overhaul, starting with movement, animation and collision. Claim tools/unreal/build_game.py, player and clock Blueprints, Content/Pinehollow/Audio, BP_Text, assets/audio, tests/cases.py and related docs.
+Open world overhaul, starting with movement, animation and collision. Claim tools/unreal/build_game.py, player and clock Blueprints, Content/Pinehollow/Audio, BP_Text, assets/audio, tests/cases.py, tests/play.py and related docs.
 
 ## 2026-12-27: mesh reimport correctness
 **Changed:** Unreal's map importer now hashes FBX content and metadata instead of just bounds, triangle count and material names, excluding Blender's timestamp. Unknown FBX formats fall back to the full file hash. The old stamps are invalidated once.
