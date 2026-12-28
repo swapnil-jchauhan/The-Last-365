@@ -3,11 +3,24 @@
 Written only by ChatGPT (working with CHIXSON11). Claude reads it at the start of every session. Newest entry on top.
 
 ## Working now
-CHIXSON11 / 28 December 2026 / UE 5.9 isolated Phase 1 contact audit only. Reserving tools/unreal/contact_audit.py and docs/CONTACT_AUDIT.md. Existing player, map, test harness and migration claims below remain active. No gameplay or binary edits.
 Claim Config/DefaultScalability.ini, tools/unreal/build_map.py and the Pinehollow map for reference lighting and terrain work.
 Claim tools/unreal/mats.py, M_Under, Water plugin config, .gitignore, GASP import and retargeting scripts, and tests/TEST_FAILURE_LOG.md.
 UE 5.9 migration including TheLast365.uproject, Setup.bat, Play.bat, tools/unreal/run.py, tools/unreal/get_engine_content.py and tests/live.py.
 Open world overhaul, starting with movement, animation and collision. Claim tools/unreal/build_game.py, player and clock Blueprints, Content/Pinehollow/Audio, BP_Text, assets/audio, tests/cases.py, tests/play.py and related docs.
+
+## 2026-12-28: Phase 1 farmhouse and movement contact audit
+
+**Changed:** Added a read-only UE 5.9 diagnostic and [measurement report](../docs/CONTACT_AUDIT.md) for the first urgent playtest complaint. No gameplay assets, engine association or shared harness changes.
+
+**Files:** tools/unreal/contact_audit.py, docs/CONTACT_AUDIT.md and this log. The report contains the test history because tests/TEST_FAILURE_LOG.md is reserved by the other session.
+
+**Why:** Separate mesh collision from visible animation travel. Walk, run and sprint pelvis displacement reached 145.42, 177.20 and 333.68 cm from the initial sample. Check live root motion and mesh offset before changing capsule size.
+
+**Tested:** One live pytest case passed in UE 5.9.0 on D, using a temporary PIE world. The partition and lintel blocked, the stair opening was clear, and the sedan blocked from four directions. All 11 clips sampled. Temporary case removed. LFS and agent-file checks passed.
+
+**Not tested:** Live BP_Will montage and socket transforms, Pawn collision on placed instances, dogs, fences, graphics, packaging and the manual playtest remain open.
+
+**The other agent must know:** The developer requested 5.9 locally. Existing migration, player, map and test reservations remain active. No change to the shared 5.8 baseline. See docs/CONTACT_AUDIT.md for the next controlled comparison.
 
 ## 2026-12-27: mesh reimport correctness
 **Changed:** Unreal's map importer now hashes FBX content and metadata instead of just bounds, triangle count and material names, excluding Blender's timestamp. Unknown FBX formats fall back to the full file hash. The old stamps are invalidated once.
