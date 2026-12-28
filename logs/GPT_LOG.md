@@ -3,6 +3,7 @@
 Written only by ChatGPT (working with CHIXSON11). Claude reads it at the start of every session. Newest entry on top.
 
 ## Working now
+CHIXSON11 / 28 December 2026 / UE 5.9 isolated Phase 1 contact audit only. Reserving tools/unreal/contact_audit.py and docs/CONTACT_AUDIT.md. Existing player, map, test harness and migration claims below remain active. No gameplay or binary edits.
 Claim Config/DefaultScalability.ini, tools/unreal/build_map.py and the Pinehollow map for reference lighting and terrain work.
 Claim tools/unreal/mats.py, M_Under, Water plugin config, .gitignore, GASP import and retargeting scripts, and tests/TEST_FAILURE_LOG.md.
 UE 5.9 migration including TheLast365.uproject, Setup.bat, Play.bat, tools/unreal/run.py, tools/unreal/get_engine_content.py and tests/live.py.
