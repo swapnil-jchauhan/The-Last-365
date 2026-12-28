@@ -4,8 +4,10 @@ Runs inside Unreal's command-line editor. Steps, chosen with the STEPS environme
 mats, meshes, land, place, light. Every step can be run again on its own and replaces only what it made.
 """
 import array
+import hashlib
 import json
 import os
+import struct
 import sys
 import time
 
@@ -107,6 +109,34 @@ def mat(name):
 
 
 # ------------------------------------------------------------------ meshes
+def mesh_stamp(path, info, detail):
+    data = open(path, "rb").read()
+    # shortcut: Blender may randomize FBX IDs across processes, causing extra imports; upgrade to stable export IDs when available.
+    # Blender's binary FBX timestamp changes on every export; retain every other byte.
+    try:
+        assert data[:23] == b"Kaydara FBX Binary  \x00\x1a\x00"
+        version = struct.unpack_from("<I", data, 23)[0]
+        fmt = "<QQQB" if version >= 7500 else "<IIIB"
+        size = struct.calcsize(fmt)
+
+        def node(pos):
+            end, count, length, n = struct.unpack_from(fmt, data, pos)
+            assert pos + size + n <= end <= len(data)
+            return end, data[pos + size:pos + size + n], pos + size + n + length
+
+        end, name, child = node(27)
+        assert name == b"FBXHeaderExtension"
+        while child < end:
+            stop, name, _ = node(child)
+            if name == b"CreationTimeStamp":
+                data = data[:child] + data[stop:]
+                break
+            child = stop
+    except (AssertionError, ValueError, struct.error):
+        pass  # Unknown FBX: hashing the whole file can only trigger extra imports.
+    return hashlib.sha256(data + json.dumps([info, detail], sort_keys=True).encode()).hexdigest()
+
+
 def kind_of(name, info):
     """How a mesh is treated: which detail levels, collision and view distance it gets."""
     mats = " ".join(info["slots"]).lower()
@@ -136,11 +166,9 @@ def step_meshes():
     stamp = json.load(open(stamp_file)) if os.path.exists(stamp_file) else {}
     all_ = {**DATA["meshes"], **DATA.get("far", {})}
     todo = []
-    import hashlib
     for nm, i in all_.items():
         f = os.path.join(OUT, "meshes", i["file"] + ".fbx")
-        # the file holds a date, so compare shape instead
-        h = hashlib.md5(json.dumps([i["tris"], i["lo"], i["hi"], i["slots"]] + (["detail 2"] if "boulder" in nm or kind_of(nm, i) == "building" else [])).encode()).hexdigest()
+        h = mesh_stamp(f, i, "detail 2" if "boulder" in nm or kind_of(nm, i) == "building" else "")
         if stamp.get(nm) == h and A.does_asset_exist(f"{MESH}/{i['file']}"):
             continue
         t = unreal.AssetImportTask()
@@ -460,8 +488,9 @@ def step_light():
     LEVEL.save_current_level()
 
 
-for step in os.environ.get("STEPS", "mats,meshes,land,place,light").split(","):
-    say("STEP", step)
-    globals()["step_" + step]()
-    say("OK", step)
-say("DONE")
+if __name__ == "__main__":
+    for step in os.environ.get("STEPS", "mats,meshes,land,place,light").split(","):
+        say("STEP", step)
+        globals()["step_" + step]()
+        say("OK", step)
+    say("DONE")

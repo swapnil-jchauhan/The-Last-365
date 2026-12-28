@@ -2,6 +2,9 @@
 
 Newest test runs and failure post-mortems go on top.
 
+## 2026-12-27: mesh content reimport
+Live case `mesh-cache` passed in Unreal 5.8.4: a timestamp-only FBX change was skipped, while a vertex-only change with identical triangle count and bounds reimported and moved collision from 0 to 50 cm. The first test incorrectly assumed separately launched Blender exports have identical IDs; Blender uses randomized Python hashes, so the corrected case changes only the timestamp bytes. The next run succeeded in Unreal but the harness could not see normal Python logs until `-FullStdOutLogOutput` was added; the rerun passed. Blender's randomized IDs can cause extra imports between sessions; unknown FBX formats use a full-file hash rather than risk stale geometry.
+
 ## 2026-12-27: farmhouse stair and partition collision
 Live case `stairs`: first run failed (Will rose 29 cm); a wall still blocked correctly. The partition crossed the stair approach and its 2.1 m header could obstruct the capsule while climbing. Opened the partition, raised its header to 2.5 m, rebuilt and reimported the farmhouse. The rerun passed: Will rose 252 cm and the intact wall stopped him after 1 cm. This checks one route, not a full manual playtest; the header was not isolated from other factors such as shader compilation.
 

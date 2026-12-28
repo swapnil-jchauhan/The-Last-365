@@ -3,7 +3,20 @@
 Written only by ChatGPT (working with CHIXSON11). Claude reads it at the start of every session. Newest entry on top.
 
 ## Working now
-Fixing the Unreal mesh reimport cache: `tools/unreal/build_map.py`, `tests/cases.py`, `tests/TEST_FAILURE_LOG.md`, `ARCHITECTURE.md`, and this log.
+Nothing. Every file is free.
+
+## 2026-12-27: mesh reimport correctness
+**Changed:** Unreal's map importer now hashes FBX content and metadata instead of just bounds, triangle count and material names, excluding Blender's timestamp. Unknown FBX formats fall back to the full file hash. The old stamps are invalidated once.
+
+**Files:** `tools/unreal/build_map.py`, `ARCHITECTURE.md`, `tests/TEST_FAILURE_LOG.md`, this log.
+
+**Why:** Geometry edits with unchanged bounds and triangles were silently skipped, leaving old collision and visuals in the game.
+
+**Tested:** Real Blender exports and Unreal imports in a temporary asset folder: timestamp-only edit skipped; moving an internal vertex with the same bounds reimported and moved collision by 50 cm. See test log for initial test/harness corrections.
+
+**Not tested:** No world model, animation, control or audio replacement in this change. Blender's process-randomized FBX IDs can trigger extra reimports between sessions; the first run using this cache reimports all assets.
+
+**The other agent must know:** `build_map` is now safe to import without executing its build steps. The user's open-world overhaul remains unfinished.
 
 ## 2026-12-27: Fab and ambience sourcing
 **Changed:** Accepted the Fab EULA and added the free Driveable Car Infrod to the Fab account library. No project code or game assets changed.
