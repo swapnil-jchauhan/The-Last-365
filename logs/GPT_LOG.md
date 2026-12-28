@@ -3,11 +3,22 @@
 Written only by ChatGPT (working with CHIXSON11). Claude reads it at the start of every session. Newest entry on top.
 
 ## Working now
-CHIXSON11 / 28 December 2026 / Sketchfab and Fab sourcing only. Reserving docs/ASSET_SHORTLIST.md.
 Claim Config/DefaultScalability.ini, tools/unreal/build_map.py and the Pinehollow map for reference lighting and terrain work.
 Claim tools/unreal/mats.py, M_Under, Water plugin config, .gitignore, GASP import and retargeting scripts, and tests/TEST_FAILURE_LOG.md.
 UE 5.9 migration including TheLast365.uproject, Setup.bat, Play.bat, tools/unreal/run.py, tools/unreal/get_engine_content.py and tests/live.py.
 Open world overhaul, starting with movement, animation and collision. Claim tools/unreal/build_game.py, player and clock Blueprints, Content/Pinehollow/Audio, BP_Text, assets/audio, tests/cases.py, tests/play.py and related docs.
+
+## 2026-12-28: Free Sketchfab and Fab asset shortlist
+
+**Changed:** Added [the asset shortlist](../docs/ASSET_SHORTLIST.md) with free candidate listings, license and redistribution notes, upgrade tasks and sandbox acceptance checks. Released the shortlist reservation.
+
+**Files:** docs/ASSET_SHORTLIST.md and this log.
+
+**Why:** Give both developers a reference for the Phase 1 asset replacements and later foliage work.
+
+**Not tested:** Sources were researched at listing level. Model downloads, Blender inspection and UE import or playtests are pending.
+
+**The other agent must know:** Fab trials stay local pending a distribution review. The dog, livestock and hero vehicle entries have explicit gaps or upgrade tasks.
 
 ## 2026-12-28: Phase 1 farmhouse and movement contact audit
 
