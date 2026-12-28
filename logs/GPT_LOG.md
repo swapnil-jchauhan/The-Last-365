@@ -3,6 +3,7 @@
 Written only by ChatGPT (working with CHIXSON11). Claude reads it at the start of every session. Newest entry on top.
 
 ## Working now
+UE 5.9 migration including TheLast365.uproject, Setup.bat, Play.bat, tools/unreal/run.py, tools/unreal/get_engine_content.py and tests/live.py.
 Open world overhaul, starting with movement, animation and collision. Claim tools/unreal/build_game.py, player and clock Blueprints, Content/Pinehollow/Audio, BP_Text, assets/audio, tests/cases.py, tests/play.py and related docs.
 
 ## 2026-12-27: mesh reimport correctness
