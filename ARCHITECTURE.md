@@ -27,6 +27,12 @@ Their text is in `build_game.py`; the function named in brackets writes them. Ed
 | `BP_Text` (`step_text`) | Everything drawn on screen: menu, hints, clock |
 | `BP_family` and other cars in `/Game/Pinehollow/Cars` (`step_cars`) | Unreal's Chaos vehicle physics with its own mass, springs, roll bars, grip, height of weight and engine per vehicle: the table `FEEL` |
 
+### UE 5.9 player animation
+
+Use the local Epic Game Animation Sample and Third Person template content. The public repository excludes their assets. On an existing level with the original player Blueprint, apply `tools/unreal/retarget_gasp.py`, `build_motion.py`, then `build_actions.py` in that order using UE 5.9 Python. The legacy generator alone does not install this graph.
+
+MotionSource evaluates Pose Search on the hidden UEFN skeleton. Keep bone refresh enabled while hidden. ABP_PH_Retarget transfers the pose to the visible delivery character and plays full-body actions through DefaultSlot. Only stop those actions on an actual interruption. Gait changes within standing locomotion are handled by Pose Search. The player begins without a rifle. HasRifle gates attachment visibility, aiming and firing. No story unlock is scripted yet.
+
 ### Routines are data
 `python tools/blender/people.py` writes `assets/export/people.json`: 901 people, each with name, age, job and a list of `[hour, x, y, z, direction, activity]` steps for a whole day (27 steps on average). To change what somebody does, change that file's rules and run `run.py game people`.
 
@@ -76,7 +82,7 @@ A view for `tour` is `[name, x, y, metres above ground, direction, tilt, lens, "
 
 ## Durable facts
 - Windows PC only. Keyboard and mouse, and controller, are both required.
-- Unreal Engine 5.8.4 for everyone.
+- Unreal Engine 5.9.0 for everyone.
 - Baseline PC: Ryzen 5 5500U, integrated Radeon graphics, about 21 GB of usable memory, 1080p display.
 - Goal: 90 FPS on Medium and High at 1080p output on the baseline PC, up to the 120 FPS limit on better ones. See "Frame rate" for what is reached.
 - Blender is in metres with +Y north; Unreal is in centimetres with Y flipped: (x, y, z) -> (100x, -100y, 100z).
@@ -123,3 +129,7 @@ Next steps: thin out the heavy models below, merge small props into fewer draw c
 - **Repo size.** Free Git LFS storage is limited.
 - **Visual Studio** is not installed. It is needed for C++ and for packaging the game as an .exe.
 - **Folder name.** The local path contains spaces.
+
+### Lake and ambience
+
+BP_Will checks up to 42 m above the swimmer for the surface and 4 m below for entry. The floor search covers 40 m. Keep the upward range longer than the maximum dive. M_Under uses the Water plugin, world position and surface normals to light submerged surfaces. BP_Clock drives the forest and rain loops. Recording sources and edits are in assets/audio/SOURCES.md.

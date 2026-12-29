@@ -38,3 +38,10 @@ assets/people/
 /Content/Pinehollow/Logic/BP_Control.uasset
 /Content/Pinehollow/Logic/BP_Game.uasset
 /Content/tmp/
+
+/Content/Pinehollow/Motion/
+
+# Local Epic Game Animation Sample dependencies
+/Content/Blueprints/
+/Content/Misc/SandboxAnimCurveCompressionSettings.uasset
+/Content/Audio/

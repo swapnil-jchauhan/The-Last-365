@@ -1,5 +1,7 @@
 # Notes: shared decisions and clashes
 
+- **2026-12-28, engine target.** Unreal Engine 5.9.0 only. Use Fab and Epic Game Animation Sample Pose Search for player motion. See URGENT FIX.md for pending work.
+
 Both agents write here. Who changed what is in `logs/`. Newest first.
 
 ## Open clashes

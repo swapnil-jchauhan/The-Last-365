@@ -105,6 +105,31 @@ float leaf=sin(T*5.2+dot(P,float3(.021,.017,.013)))*Flutter*saturate(L.z/120.0);
 return float3(w*(bend+leaf),leaf*.6);"""
 
 
+def underwater():
+    pc = A.load_asset(f"{MAT}/MPC_World")
+    # ---- the view under water: green-blue distance, rays from above, a slow wobble
+    g = Graph("M_Under", material_domain=unreal.MaterialDomain.MD_POST_PROCESS)
+    st = g.node("SceneTexture", scene_texture_id=unreal.SceneTextureId.PPI_POST_PROCESS_INPUT0)
+    sd = g.node("SceneTexture", scene_texture_id=unreal.SceneTextureId.PPI_SCENE_DEPTH)
+    uv, tm = g.node("ScreenPosition"), g.node("Time")
+    wob = g.code("return UV+float2(sin(UV.y*19+T*1.3),cos(UV.x*17+T*1.1))*.0022;", 2, UV=uv, T=tm)
+    g.link(wob, st, "UVs")
+    wp = g.node("WorldPosition")
+    tex = unreal.load_asset("/Water/Textures/Caustics/Caustics_Animated_01_HDR_Volume")
+    assert isinstance(tex, unreal.VolumeTexture)
+    caustics = g.node("TextureSample", texture=tex, sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR,
+                      sampler_source=unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS)
+    g.link(g.code("return float3((P.xy+.25*P.z)/1600,T*.12);", 3, P=wp, T=tm), caustics, "UVs")
+    normal = g.node("SceneTexture", scene_texture_id=unreal.SceneTextureId.PPI_WORLD_NORMAL)
+    g.out(emissive_color=g.code("""float d=min(D.r,6000)/100; float3 a=exp(-d*float3(.34,.105,.085)); float day=1-.93*N;
+float up=saturate(V.z*.5+.5); float3 deep=lerp(float3(.004,.030,.036),float3(.035,.20,.21),up*up)*day;
+float q=atan2(V.y,V.x); float ray=pow(saturate(.5+.5*sin(q*23+T*.35)*sin(q*41-T*.22)),3)*saturate(V.z+.35)*day*.10;
+float light=saturate(1.25*A.r)*saturate(W.z)*day*day*exp(-d*.065);
+return (S.rgb+light*(S.rgb+.24)*float3(.75,1.1,1.05))*a+deep*(1-a)+ray*float3(.45,.95,.85);""", 3,
+                                A=caustics, W=(normal, "Color"), S=(st, "Color"), D=(sd, "Color"), V=g.code("return -C;", 3, C=g.node("CameraVectorWS")), T=tm, N=g.node("CollectionParameter", collection=pc, parameter_name="Night")))
+    g.done()
+
+
 def masters():
     noise, ripples = f"{TEX}/noise", f"{TEX}/ripples"
     white, flat_n = "/Engine/EngineResources/WhiteSquareTexture", "/Engine/EngineMaterials/DefaultNormal"
@@ -319,18 +344,7 @@ float a=R.w*near*(exp(-r/230)*sin(r*.060-T*8.0)+.55*exp(-r/520)*sin(r*.027-T*4.6
     g.link(g.scalar("Phase", .2), w, "PhaseG")
     made["water"] = g.done()
 
-    # ---- the view under water: green-blue distance, rays from above, a slow wobble
-    g = Graph("M_Under", material_domain=unreal.MaterialDomain.MD_POST_PROCESS)
-    st = g.node("SceneTexture", scene_texture_id=unreal.SceneTextureId.PPI_POST_PROCESS_INPUT0)
-    sd = g.node("SceneTexture", scene_texture_id=unreal.SceneTextureId.PPI_SCENE_DEPTH)
-    uv, tm = g.node("ScreenPosition"), g.node("Time")
-    wob = g.code("return UV+float2(sin(UV.y*19+T*1.3),cos(UV.x*17+T*1.1))*.0022;", 2, UV=uv, T=tm)
-    g.link(wob, st, "UVs")
-    g.out(emissive_color=g.code("""float d=min(D.r,6000)/100; float3 a=exp(-d*float3(.34,.105,.085)); float day=1-.93*N;
-float up=saturate(V.z*.5+.5); float3 deep=lerp(float3(.004,.030,.036),float3(.035,.20,.21),up*up)*day;
-float q=atan2(V.y,V.x); float ray=pow(saturate(.5+.5*sin(q*23+T*.35)*sin(q*41-T*.22)),3)*saturate(V.z+.35)*day*.10; return S.rgb*a+deep*(1-a)+ray*float3(.45,.95,.85);""", 3,
-                                S=(st, "Color"), D=(sd, "Color"), V=g.code("return -C;", 3, C=g.node("CameraVectorWS")), T=tm, N=dark(g)))
-    g.done()
+    underwater()
 
     # ---- animals: the coat is painted on the points, the hair is a fine streak that lies along the body
     g = Graph("M_Animal")

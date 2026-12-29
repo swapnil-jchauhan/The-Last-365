@@ -1,61 +1,25 @@
-# URGENT FIX
-From Swapnil's first real playtest on 24 December 2026, on High. **Nothing in this list is fixed yet.** Fix these before any new feature. Tick a line only after playing it by hand and looking at it.
+# URGENT FIX — UE 5.9 open-world handoff
 
-The automatic tests passed while all of this was broken. They never walked Will into a wall, a fence, a car or a dog, and never judged how anything looks. A green test is not proof here.
+## 1. Running still looks broken
+- [ ] Reproduce the reported running issue with real keyboard and gamepad input. Record front and side views of jogging, sprinting, diagonals, slopes, starts, stops and reversals. Inspect visible Phil alongside the hidden UEFN source, active Pose Search database, retargeted root travel, stride speed and foot contacts. Diagnose the actual mismatch before changing clips or thresholds. Verify foot planting and camera feel. Unit measurements and clean pivot indices alone cannot close this.
+- [ ] Finish fluid walk, crouch, jump and land transitions, swimming, water entry and exit, fence vaulting and mantling, vehicle entry and exit, NPC locomotion, recovery, and Phil's face and posture. Handle cold Pose Search indexing. Use GASP, UE 5.9 animation and IK tooling, sourced mocap and species-specific clips.
+- [ ] Polish keyboard, mouse and controller movement, camera, turning, crouch, swim, interaction and driving. Verify the normal input path.
+- [ ] Polish melee contact timing, reach, direction, misses, blocked strikes, interruptions, chains, reactions, impact sound and broader unarmed combat. Fix rifle support-hand IK, shoulder aim, ADS zoom and FOV, and test equipped movement, reloading and recovery. Keep Phil unarmed at the start and retain rifle progression gating.
 
-"Seen in the code" is a fact that was checked. "Not known" means nobody has found the cause yet.
+## 2. Collision and physics
+- [ ] Playtest capsule, visible body and camera clearance against placed walls, fences, cars, dogs and props. Test the farmhouse stair route and fix any remaining blockage. The isolated contact audit measures mesh queries, not placed Pawn collision. Check `docs/CONTACT_AUDIT.md` before repeating its probes.
+- [ ] Use Unreal Physics Assets and Chaos for all human ragdolls and natural recovery, including hard falls, impacts and vehicle hits. Tune Chaos vehicle mass, suspension, grip, handling and crash response. Validate parked and traffic collisions and walk into representative obstacles with real inputs.
 
-## 1. Will goes through everything (worst, do this first)
-- [ ] He goes through walls, in his own house too.
-- [ ] He goes through fences.
-- [ ] He goes through cars.
-- [ ] He goes through the dogs.
-- [ ] In general he sinks about 70% into everything, like a ghost.
-- Swapnil's guess: objects have no hitboxes.
-- Seen in the code: people and animals are set to `NoCollision` on purpose (`tools/unreal/build_game.py`), so dogs can never block him. The parked sedans that were checked in the running game had no collision.
-- Not known: why walls let him through. In a scripted walk the farmhouse walls did stop him, so that walk does not copy what a real player does. Reproduce it with keyboard and mouse. Do not close this because a script passes.
+## 3. Asset replacement
+- [ ] Use Fab first, then Sketchfab or another approved library. See `docs/ASSET_SHORTLIST.md`. Replace all old cars across parking, traffic, emergency vehicles, drivable fleet and menu. Replace boats, ambulances and bikes where used, all trees, all animals including dogs and sheep, and other prominent low-quality placeholders. Audit both menu and world. Set up rigging, animal locomotion, natural grazing, reactions, materials, collision and LODs. Keep procedural mesh creation for tiny unobtrusive props. Document source rights.
 
-## 2. The rifle
-- [ ] It stays behind when his body goes through something.
-- [ ] He holds it in a strange way, and it stays strange in every movement.
-- Where: `Sling` and the `hold` values in `tools/unreal/build_game.py`.
+## 4. Map after animations
+- [ ] Use Swapnil's five photos for the mountain lake and forested slopes, red farms, Ouray-style storefronts and curved autumn suburban streets with lifelike multicolored trees, full grass and ground variation. Keep the 5 × 5 km map. Get the original references from Swapnil's handoff if they are missing. Fix floating roads, driveways, terrain joins and spacing. Replace generated surface textures with sourced PBR road, ground and architectural textures and correct UV scale.
+- [ ] Finish sky, volumetric lighting and sun shafts, ambient occlusion, wet materials, planar reflections where appropriate, weather/rain and lake presentation. Review underwater caustics for visibility and realism. Check the reported golden sky spikes near Main Street on High.
 
-## 3. Controls and camera
-- [ ] Movement feels terrible: only straight or diagonal, stiff and static.
-- [ ] The camera controls are bad.
-- [ ] Will cannot get over fences. Seen in the code: his jump is about 80 cm high and there is no climbing or vaulting.
-- Car controls are "okayish". Leave them until the rest is done.
+## 5. Audio, life and final validation
+- [ ] Vary repeating forest and rain ambience. Add sourced calls for every animal, spatial vehicle and action audio, NPC chatter, laughter, screams, and reactions to nearby events. Review sparse evening streets and maintain ambient activity. Add subtitle settings and lip-sync support for future dialogue. Defer authored dialogue and story.
+- [ ] Port the legacy UE Python generator and fresh-clone bootstrap to UE 5.9, including Setup.bat modifying tracked files, with reproducible local Epic dependencies. Validate main editor launch and play on a second machine. Profile frame times, LODs, lighting, crowds and vehicles on the baseline PC against the 90 FPS target. Play the town, farmhouse, suburb, lake and drives by hand and compare to the references.
 
-## 4. Will's animations and face
-- [ ] Walking, running and jumping look bad.
-- [ ] Changes between them are sharp and snappy, not realistic.
-- [ ] His face looks bad.
-- Seen in the code: `Animate` plays one whole clip per gait and swaps it with a fixed 0.22 s blend. There is no blending by speed or direction, no start, stop, turn or landing movement, and no foot placement.
-
-## 5. Animals
-- [ ] All of them look bad.
-- [ ] The dogs look like mice.
-- [ ] The sheep stand still and only eat.
-- [ ] The necks of eating sheep bend far too much, back under their own body.
-- Seen in the code: `tools/blender/animals.py` bends the neck until the nose reaches the ground and allows up to 150 degrees, with no natural limit. Likely the cause for short-necked animals.
-- The animals are generated by code. Good free models (CC0 or CC-BY, with credit) are probably the better way.
-
-## 6. Will's house
-- [ ] The stairs to the upper floor are blocked by a wall. Confirmed in the game: a wall stands 20 cm in front of the bottom step, and Will cannot get up.
-- Where: `farmhouse_rooms` in `tools/blender/homes.py`, the wall at y = -3.4 and the stairs that start at y = -3.2.
-
-## 7. The world looks empty, even on High
-- [ ] Barely any trees.
-- [ ] Barely any tall grass.
-- [ ] It looks like one green floor everywhere.
-- [ ] Roads and driveways look broken, and it is hard to tell which is which.
-- Not known: why the player sees so little. Look at it from the player's camera while walking, not from placed test cameras.
-
-## 8. Known from before
-- [ ] 90 FPS is not reached. Measured averages per view: Low 58 to 78, Medium 47 to 59, High 38 to 50. Fuller scenery will cost more.
-- [ ] Golden spikes in the sky near Main Street on High.
-- [ ] Streets are nearly empty after 7 PM.
-- [ ] `Setup.bat` changes files that are in git, which can block the next `git pull`.
-
-## When is it fixed?
-Play for 15 minutes by hand: walk into every wall of the farmhouse, go up the stairs, push against fences, parked cars and dogs, get over a fence, walk, run, jump and stop, watch the sheep, then walk from the farm to the town. Swapnil decides if it is good.
+## Landed and verified
+UE 5.9.0 is the sole target. GASP/Pose Search drives Phil's base locomotion with 18 search states on a hidden UEFN skeleton and retargets to the visible Rocketbox delivery mesh. The live strikes test passed rifle gating and attachment, a staged nonlethal hit, buffered combo and gait-specific pivots. Earlier movement, fall/recovery, swim and underwater caustics probes passed. Forest and rain recordings are imported. Volumetric fog is enabled in scalability. These checks leave the quality and coverage items above open.

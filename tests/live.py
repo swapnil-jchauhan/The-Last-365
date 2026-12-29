@@ -6,7 +6,7 @@ from pathlib import Path
 PROJECT = Path(__file__).resolve().parent.parent / "TheLast365.uproject"
 EDITOR = os.environ.get(
     "UE_EDITOR",
-    r"C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe",
+    os.path.join(os.environ.get("UE_ROOT", r"C:\Program Files\Epic Games\UE_5.9"), "Engine", "Binaries", "Win64", "UnrealEditor-Cmd.exe"),
 )
 
 

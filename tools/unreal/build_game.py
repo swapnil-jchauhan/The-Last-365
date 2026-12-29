@@ -70,6 +70,8 @@ Tb._BlueprintCache.get = classmethod(lambda c, g: Names.get(g))
 Tb._BlueprintCache.canonicalize = classmethod(lambda c, g, n: Names.right(g, n))
 PATHS = os.path.join(ROOT, "Intermediate", "node_paths.json")          # node name -> the function behind it, learnt the first time a node is made
 paths = json.load(open(PATHS)) if os.path.exists(PATHS) else {}
+# Both SynthComponent and AudioComponent expose this exact node name.
+paths["Audio|Components|Audio|SetVolumeMultiplier"] = "/Script/Engine.AudioComponent:SetVolumeMultiplier"
 slow = Tb.BlueprintTools.create_node
 WRITTEN = os.path.join(ROOT, "Intermediate", "written.json")             # which text each graph holds; delete the file to write everything again
 written = json.load(open(WRITTEN)) if os.path.exists(WRITTEN) else {}
@@ -365,6 +367,24 @@ def step_will():
 def step_clock():
     need(LOGIC)
     bp = blueprint(LOGIC, "BP_Clock", unreal.Actor.static_class())
+    folder = GAME + "/Audio"
+    need(folder)
+    for name in ("Forest", "Rain"):
+        path = folder + "/" + name
+        if not A.does_asset_exist(path):
+            task = put(unreal.AssetImportTask(), filename=os.path.join(ROOT, "assets", "audio", name + ".wav"),
+                       destination_path=folder, automated=True, save=True)
+            TOOLS.import_asset_tasks([task])
+        wave = A.load_asset(path)
+        assert isinstance(wave, unreal.SoundWave) and wave.duration > 40, path
+        put(wave, looping=True, virtualization_mode=unreal.VirtualizationMode.PLAY_WHEN_SILENT)
+        A.save_loaded_asset(wave, True)
+        if name not in parts(bp):
+            root = SUB.k2_gather_subobject_data_for_blueprint(bp)[0]
+            handle, _ = SUB.add_new_subobject(unreal.AddNewSubobjectParams(parent_handle=root, new_class=unreal.AudioComponent, blueprint_context=bp))
+            SUB.rename_subobject(handle, name)
+            B.compile_blueprint(bp)
+        put(parts(bp)[name], sound=wave, auto_activate=True, allow_spatialization=False, volume_multiplier=0.01)
     var(bp, "Hour", "float")
     var(bp, "Pace", "float")
     var(bp, "Night", "float")
@@ -422,9 +442,13 @@ def step_clock():
   (bind moon (< high -5.0))
   (bind day (Math|Float|Clamp(Float) (/ (+ high 2.5) 8.0) 0.0 1.0))
   (bind moonlight (* 0.6 (Math|Float|Clamp(Float) (/ (- -5.0 high) 8.0) 0.0 1.0)))
+  (bind phase (+ (* 30.0 h) (* 137.0 (Variables|Default|GetDay))))
+  (bind rain (Math|Float|Clamp(Float) (* 4.0 (- (Math|Trig|Sin(Degrees) phase) 0.72)) 0.0 1.0))
+  (Audio|Components|Audio|SetVolumeMultiplier (Variables|Default|GetForest) (* (- 0.48 (* 0.4 dark)) (- 1.0 (* 0.78 rain))))
+  (Audio|Components|Audio|SetVolumeMultiplier (Variables|Default|GetRain) (* 0.58 rain))
   (bind lamp (Class|Light|GetLightComponent (Variables|Default|GetSun)))
   (Transformation|SetWorldRotation lamp (Math|Rotator|MakeRotator 0.0 (select moon -38.0 (- 0.0 (Math|Float|Clamp(Float) high 0.6 90.0))) (+ 90.0 (* h 15.0))))
-  (Rendering|Components|Light|SetIntensity lamp (select moon moonlight (* 7.5 day)))
+  (Rendering|Components|Light|SetIntensity lamp (select moon moonlight (* (* 7.5 day) (- 1.0 (* 0.66 rain)))))
   (Rendering|Components|Light|SetLightColor lamp (select moon (Math|Color|MakeColor 0.55 0.70 1.0 1.0) (Math|Color|MakeColor 1.0 (+ 0.72 (* 0.21 day)) (+ 0.50 (* 0.32 day)) 1.0)))
   (Rendering|Material|SetScalarParameterValue "/Game/Pinehollow/Materials/MPC_World.MPC_World" "Night" dark))
 ''')
@@ -1051,7 +1075,24 @@ def step_animals():
     finish(M)
 
 
+def tune_look():
+    # Stick input is a rate. Mouse input already measures displacement per frame.
+    for name, x, y in (("IA_Look", 66, 46), ("IA_MouseLook", .8, .72)):
+        action = unreal.load_asset("/Game/Input/Actions/" + name)
+        mods = list(action.get_editor_property("modifiers"))
+        if name == "IA_Look" and not any(isinstance(m, unreal.InputModifierScaleByDeltaTime) for m in mods):
+            mods.append(unreal.InputModifierScaleByDeltaTime(outer=action))
+        scalar = next((m for m in mods if isinstance(m, unreal.InputModifierScalar)), None)
+        if scalar is None:
+            scalar = unreal.InputModifierScalar(outer=action)
+            mods.append(scalar)
+        scalar.set_editor_property("scalar", unreal.Vector(x, y, 1))
+        action.set_editor_property("modifiers", mods)
+        assert unreal.EditorAssetLibrary.save_loaded_asset(action, False)
+
+
 def step_control():
+    tune_look()
     need(LOGIC)
     # driving keys without the bonnet camera: cars are third person only
     imc = copy("/Game/VehicleTemplate/Input/IMC_Vehicle_Default", LOGIC + "/IMC_Drive")
@@ -1061,7 +1102,7 @@ def step_control():
     A.save_loaded_asset(imc, False)
 
     W = copy("/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter", LOGIC + "/BP_Will")
-    for n, t in (("Speed", "float"), ("Gait", "int"), ("Swimming", "bool"), ("Aiming", "bool"), ("Held", "bool"), ("Riding", "bool"), ("Limp", "bool"), ("Wet", "bool"), ("Stride", "float"), ("Level", "float"), ("Floor", "float"), ("Dive", "float"),
+    for n, t in (("Speed", "float"), ("Gait", "int"), ("Swimming", "bool"), ("Aiming", "bool"), ("Held", "bool"), ("Riding", "bool"), ("Limp", "bool"), ("Wet", "bool"), ("Level", "float"), ("Floor", "float"), ("Dive", "float"),
                  ("Pulse", "float"), ("Health", "float"), ("Harm", "float"), ("Wake", "float"), ("HurtAt", "float"), ("Next", "float"), ("Flash", "float"), ("Drop", "float"), ("Air", "float"), ("Sight", "float"), ("Bed", "Vector"), ("Under", "bool")):
         var(W, n, t)
     var(W, "Clips", None, array=True, cls=unreal.AnimSequenceBase.static_class())
@@ -1099,7 +1140,7 @@ def step_control():
   (bind m (Variables|Character|GetCharacterMovement))
   (Variables|Default|SetWet false)
   (for c (Variables|Default|GetPools)
-    (bind (p n b o ok) (Collision|LineTraceComponent c (+ at (Math|Vector|MakeVector 0.0 0.0 400.0)) (- at (Math|Vector|MakeVector 0.0 0.0 400.0)) true false false))
+    (bind (p n b o ok) (Collision|LineTraceComponent c (+ at (Math|Vector|MakeVector 0.0 0.0 4200.0)) (- at (Math|Vector|MakeVector 0.0 0.0 400.0)) true false false))
     (if ok
       (Variables|Default|SetWet true)
       (Variables|Default|SetLevel (.z p))))
@@ -1135,7 +1176,6 @@ def step_control():
   (bind m (Variables|Character|GetCharacterMovement))
   (bind fast (or (Game|Player|IsInputKeyDown pc "LeftShift") (Game|Player|IsInputKeyDown pc "Gamepad_LeftThumbstick")))
   (bind low (or (Game|Player|IsInputKeyDown pc "C") (or (Game|Player|IsInputKeyDown pc "LeftControl") (Game|Player|IsInputKeyDown pc "Gamepad_FaceButton_Right"))))
-  (Variables|Default|SetStride (select (and fast (> (Variables|Default|GetSpeed) 100.0)) (+ (Variables|Default|GetStride) Dt) 0.0))
   (if (Variables|Default|GetSwimming)
     (Class|CharacterMovementComponent|SetMaxFlySpeed :self m :MaxFlySpeed (select fast 215.0 135.0))
     (Variables|Default|SetDive (Math|Float|Clamp(Float) (+ (Variables|Default|GetDive) (* Dt (select low -150.0 (select (or (Game|Player|IsInputKeyDown pc "SpaceBar") (Game|Player|IsInputKeyDown pc "Gamepad_FaceButton_Bottom")) 190.0 0.0)))) (- (Variables|Default|GetFloor) (Variables|Default|GetLevel)) 0.0))
@@ -1146,13 +1186,13 @@ def step_control():
         (CallFunction|Sling))
       (if (or (Game|Player|WasInputKeyJustPressed pc "C") (or (Game|Player|WasInputKeyJustPressed pc "LeftControl") (Game|Player|WasInputKeyJustPressed pc "Gamepad_FaceButton_Right")))
         (if (Variables|Character|GetIsCrouched) (Character|UnCrouch self) (else (Character|Crouch self))))
-      (if (and (Variables|Character|GetIsCrouched) (or (> (Variables|Default|GetStride) 0.1) (Game|Player|WasInputKeyJustPressed pc "SpaceBar"))) (Character|UnCrouch self))
-      (Class|CharacterMovementComponent|SetMaxWalkSpeed :self m :MaxWalkSpeed (select (Variables|Default|GetAiming) 120.0 (select fast (select (> (Variables|Default|GetStride) 1.4) 570.0 380.0) 165.0)))
+      (if (and (Variables|Character|GetIsCrouched) (or (Game|Player|WasInputKeyJustPressed pc "SpaceBar") (Game|Player|WasInputKeyJustPressed pc "Gamepad_FaceButton_Bottom"))) (Character|UnCrouch self))
+      (Class|CharacterMovementComponent|SetMaxWalkSpeed :self m :MaxWalkSpeed (select (Variables|Default|GetAiming) 120.0 (select fast 570.0 (select (Game|Player|IsInputKeyDown pc "LeftAlt") 165.0 330.0))))
       (if (and (Variables|Default|GetAiming) (and (> (Utilities|Time|GetGameTimeinSeconds) (Variables|Default|GetNext)) (or (Game|Player|WasInputKeyJustPressed pc "LeftMouseButton") (Game|Player|WasInputKeyJustPressed pc "Gamepad_RightTrigger"))))
         (CallFunction|Fire))))
   (bind arm (Variables|Camera|GetCameraBoom))
-  (Class|SpringArmComponent|SetTargetArmLength :self arm :TargetArmLength (Math|Interpolation|FInterpTo (Class|SpringArmComponent|GetTargetArmLength arm) (select (Variables|Default|GetAiming) 165.0 (select (> (Variables|Default|GetSpeed) 420.0) 350.0 300.0)) Dt 7.0))
-  (Class|CameraComponent|SetFieldOfView :self (Variables|Camera|GetFollowCamera) :FieldOfView (Math|Interpolation|FInterpTo (Class|CameraComponent|GetFieldOfView (Variables|Camera|GetFollowCamera)) (+ (Variables|Default|GetSight) (select (Variables|Default|GetAiming) -20.0 (select (> (Variables|Default|GetSpeed) 420.0) 6.0 0.0))) Dt 7.0)))
+  (Class|SpringArmComponent|SetTargetArmLength :self arm :TargetArmLength (Math|Interpolation|FInterpTo (Class|SpringArmComponent|GetTargetArmLength arm) (select (Variables|Default|GetAiming) 225.0 (select (> (Variables|Default|GetSpeed) 420.0) 350.0 300.0)) Dt 7.0))
+  (Class|CameraComponent|SetFieldOfView :self (Variables|Camera|GetFollowCamera) :FieldOfView (Math|Interpolation|FInterpTo (Class|CameraComponent|GetFieldOfView (Variables|Camera|GetFollowCamera)) (+ (Variables|Default|GetSight) (select (Variables|Default|GetAiming) -10.0 (select (> (Variables|Default|GetSpeed) 420.0) 6.0 0.0))) Dt 7.0)))
 ''', "Keys")
     write(W, '''
 (fn Fire ()
@@ -1209,7 +1249,7 @@ def step_control():
   (if dropping
     (Variables|Default|SetDrop fall)
     (elif (< (Variables|Default|GetDrop) -1050.0)
-      (if (not (Variables|Default|GetSwimming)) (CallFunction|Hurt :Amount (* 0.11 (- (- 0.0 (Variables|Default|GetDrop)) 900.0))))
+      (if (not (Variables|Default|GetSwimming)) (CallFunction|Hurt :Amount (* 0.14 (- (- 0.0 (Variables|Default|GetDrop)) 900.0))))
       (Variables|Default|SetDrop 0.0)))
   (bind gait (select (Variables|Default|GetSwimming) (select (> v 25.0) 7 8)
              (select (or (> (Variables|Default|GetAir) 0.16) (and dropping (> fall 150.0))) 6
@@ -1250,13 +1290,21 @@ def step_control():
 ''')
     finish(W)
     d = cdo(W)
-    d.set_editor_property("Clips", [A.load_asset(f"{PEOPLE}/A_m_{n}") for n in (FILE["idle"], FILE["walk"], FILE["run"], "run_fast_01", "crouch_still", "crouch_walk", "air", "swim", "tread", "aim", "aim_walk")])
-    d.set_editor_property("Natural", [0.0, 135.0, 330.0, 560.0, 0.0, 120.0, 0.0, 150.0, 0.0, 0.0, 130.0])
+    clips = [A.load_asset(f"{PEOPLE}/A_m_{n}") for n in (FILE["idle"], FILE["walk"], FILE["run"], "run_fast_01", "crouch_still", "crouch_walk", "air", "swim", "tread", "aim", "aim_walk")]
+    pace = [0.0, 135.0, 330.0, 560.0, 0.0, 120.0, 0.0, 150.0, 0.0, 0.0, 130.0]
+    names = ["M_Relaxed_Stand_Idle_Loop","M_Relaxed_Walk_Loop_F","M_Relaxed_Run_Loop_F","M_Relaxed_Sprint_Loop_F","M_Neutral_Crouch_Idle_Loop","M_Relaxed_Crouch_Loop_F"]
+    paths = ["/Game/Pinehollow/Motion/PH_" + name for name in names]
+    if all(A.does_asset_exist(path) for path in paths):
+        clips[:6] = [A.load_asset(path) for path in paths]
+        assert all(not clip.get_editor_property("force_root_lock") for clip in clips[:6])
+        pace[:6] = [0., 158.62, 360.50, 562.38, 0., 158.62]
+    d.set_editor_property("Clips", clips)
+    d.set_editor_property("Natural", pace)
     put(d, Health=100.0, Harm=1.0, Held=True, Sight=78.0)
     put(d.mesh, skeletal_mesh_asset=A.load_asset(PEOPLE + "/SK_Delivery_Male_01"), animation_mode=unreal.AnimationMode.ANIMATION_BLUEPRINT, anim_class=A.load_asset(PEOPLE + "/ABP_Body").generated_class(), relative_rotation=unreal.Rotator(roll=0, pitch=0, yaw=-90),
         relative_location=unreal.Vector(0, 0, -96), relative_scale3d=unreal.Vector(1, 1, 1))
     m = d.character_movement
-    put(m, max_walk_speed=165.0, max_acceleration=900.0, braking_deceleration_walking=1100.0, braking_deceleration_flying=560.0, rotation_rate=unreal.Rotator(roll=0, pitch=0, yaw=460), jump_z_velocity=430.0, air_control=.25, gravity_scale=1.15, max_walk_speed_crouched=125.0,
+    put(m, max_walk_speed=330.0, max_acceleration=1800.0, braking_deceleration_walking=2000.0, braking_deceleration_flying=560.0, rotation_rate=unreal.Rotator(roll=0, pitch=0, yaw=620), jump_z_velocity=430.0, air_control=.25, gravity_scale=1.15, max_walk_speed_crouched=125.0,
         max_fly_speed=135.0, can_walk_off_ledges_when_crouching=True)
     try:
         m.set_editor_property("crouched_half_height", 66.0)
@@ -1264,7 +1312,7 @@ def step_control():
         say("crouch height", e)
     n = m.get_editor_property("nav_agent_props"); n.set_editor_property("can_crouch", True); m.set_editor_property("nav_agent_props", n)
     P = parts(W)
-    put(P["CameraBoom"], target_arm_length=300.0, socket_offset=unreal.Vector(0, 42, 52), enable_camera_lag=True, camera_lag_speed=12.0)
+    put(P["CameraBoom"], target_arm_length=300.0, socket_offset=unreal.Vector(0, 42, 52), enable_camera_lag=True, camera_lag_speed=18.0, camera_lag_max_distance=35.0)
     put(P["FollowCamera"], field_of_view=78.0)
     put(P["Gun"], static_mesh=A.load_asset(GAME + "/Gear/SM_Rifle"))
     P["Gun"].set_collision_profile_name("NoCollision")
@@ -1284,7 +1332,7 @@ PAGES = [None,
          ("CONTROLS", [("Back", "")]),
          ("CREDITS", [("Back", "")]),
          ("PAUSED", [("Resume", ""), ("Save", "Pinehollow also saves itself every minute."), ("Settings", "Graphics, frame rate, difficulty, camera."), ("Controls", "Keyboard, mouse and controller."), ("Save and go to the main menu", "")])]
-CONTROLS = ["Walk / look|W A S D  and mouse|left and right stick", "Run, then sprint|Shift (hold)|left stick press", "Jump|Space|A", "Crouch and sneak|C  or  Ctrl|B", "Swim up / dive|Space / C|A / B", "Aim the rifle|right mouse button|LT", "Shoot|left mouse button|RT",
+CONTROLS = ["Jog / look|W A S D  and mouse|left and right stick", "Walk / sprint|hold Alt / Shift|tilt / hold L3", "Jump|Space|A", "Crouch and sneak|C  or  Ctrl|B", "Swim up / dive|Space / C|A / B", "Strike|left mouse button|RT", "Combo|time repeated strikes|repeat RT",
             "Get in or out of a car|E|Y", "Drive / hand brake|W A S D / Space|RT LT stick / A", "Graphics preset|G|D-pad up", "Pause|Esc  or  P|Menu", "Skip 3 hours / next key day|T / N|"]
 CREDITS = ["THE LAST 365|Swapnil  and  CHIXSON11|", "People and their movements|Microsoft Rocketbox (MIT)|", "Ground, bark and rock photographs|Poly Haven (CC0)|", "Engine, vehicle physics|Epic Games, Unreal Engine 5|", "Town, land, cars, animals|made for this game in Blender|"]
 WORDS = dict(p5_0=("Low", "Medium", "High", "Epic"), p5_1=("30", "60", "90", "120"), p5_2=("Easy", "Medium", "Hard"), p5_3=("Normal", "Wide", "Very wide"))
@@ -1722,7 +1770,7 @@ def step_text():
   (if (< (Utilities|Time|GetGameTimeinSeconds) (Class|BPControl|GetShowUntil c))
     (CallFunction|Say :T (Utilities|String|Append "Graphics: " (Utilities|Array|Get(acopy) (Variables|Default|GetWords) (Class|BPControl|GetPreset c))) :X 40.0 :Y 100.0 :Size 0.6 :Shade 0.95 :Gold false))
   (if (< (Utilities|Time|GetRealTimeSeconds) (Class|BPControl|GetHelped c))
-    (CallFunction|Say :T "W A S D  walk    Shift  run    C  crouch    Space  jump    right mouse  rifle    E  car    Esc  menu" :X 380.0 :Y 1010.0 :Size 0.6 :Shade 0.85 :Gold false))
+    (CallFunction|Say :T "WASD  jog    Alt  walk    Shift  sprint    C  crouch    Space  jump    LMB  strike    E  car    Esc  menu" :X 380.0 :Y 1010.0 :Size 0.6 :Shade 0.85 :Gold false))
   (if (< (Class|BPWill|GetHealth w) 99.0)
     (HUD|DrawRect self (Math|Color|MakeColor 0.0 0.0 0.0 0.45) (* 40.0 u) (- Y (* 50.0 u)) (* 260.0 u) (* 8.0 u))
     (HUD|DrawRect self (Math|Color|MakeColor 0.75 0.10 0.06 0.95) (* 40.0 u) (- Y (* 50.0 u)) (* (* 2.6 u) (Math|Float|Max(Float) 0.0 (Class|BPWill|GetHealth w))) (* 8.0 u))

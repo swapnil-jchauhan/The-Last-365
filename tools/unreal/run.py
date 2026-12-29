@@ -13,7 +13,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-UE = os.path.join(os.environ.get("UE_ROOT", r"C:\Program Files\Epic Games\UE_5.8"), "Engine", "Binaries", "Win64", "UnrealEditor-Cmd.exe")
+UE = os.path.join(os.environ.get("UE_ROOT", r"C:\Program Files\Epic Games\UE_5.9"), "Engine", "Binaries", "Win64", "UnrealEditor-Cmd.exe")
 FILES = dict(map="build_map.py", people="build_people.py", animals="build_animals.py", game="build_game.py")
 
 

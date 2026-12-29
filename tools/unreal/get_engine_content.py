@@ -6,7 +6,7 @@ Epic's files may not be republished in a public repo, so they are gitignored and
 import os
 import shutil
 
-UE = os.environ.get("UE_ROOT", r"C:\Program Files\Epic Games\UE_5.8")
+UE = os.environ.get("UE_ROOT", r"C:\Program Files\Epic Games\UE_5.9")
 T = os.path.join(UE, "Templates")
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 R = os.path.join(T, "TemplateResources")
@@ -20,6 +20,6 @@ COPY = {
 
 if __name__ == "__main__":
     for src, dst in COPY.items():
-        assert os.path.isdir(src), "not found, set UE_ROOT to your Unreal 5.8 folder: " + src
+        assert os.path.isdir(src), "not found, set UE_ROOT to your Unreal 5.9 folder: " + src
         shutil.copytree(src, os.path.join(ROOT, "Content", dst), dirs_exist_ok=True, ignore=shutil.ignore_patterns("Maps", "Lvl_*", "__External*"))
         print("copied", dst)

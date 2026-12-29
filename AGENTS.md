@@ -2,14 +2,16 @@
 
 YOU MUST FOLLOW ALL THE RULES LISTED HERE IN THIS FILE AND NEVER OVERLOOK THEM (unless user TELLS you to skip a part) [DO THE TEST SUITE RULES ALWAYS, EXACTLY AS DESCRIBED BELOW, unless user says otherwise.]
 
-A realistic, story-driven, third-person open-world game for Windows PC, built in Unreal Engine 5.8.4 with Blender for assets. Flow: prologue -> one year of preparation (24 key days) -> Day 365 -> open world -> one of three endings decided by the player's choices. No Firebase, no Android.
+A realistic, story-driven, third-person open-world game for Windows PC, built in Unreal Engine 5.9.0 with Blender for assets. Flow: prologue -> one year of preparation (24 key days) -> Day 365 -> open world -> one of three endings decided by the player's choices. No Firebase, no Android.
 Two developers build it, each with their own AI agent: **Swapnil with Claude**, and **CHIXSON11 with ChatGPT**. The agents never see each other's chats. This repository is the only thing they share.
 **`CLAUDE.md` and `AGENTS.md` are the same file, word for word.** Claude reads `CLAUDE.md`, ChatGPT reads `AGENTS.md`. Whoever changes one copies it over the other in the same commit. "You" below means whichever agent is reading.
 The code is the truth. `ARCHITECTURE.md` is the current reference; `logs/` is who changed what; `NOTES.md` is shared decisions and settled clashes; `README.md` is for users; `docs/STORYLINE.md` is the story.
 
 ## COMPULSORY START: every session, before any other work
 Do these in order. Do not write, model, build or answer "done" before all of them are finished.
-1. `git status`, then `git pull --ff-only`. Never work on a stale copy. If the pull fails, stop and tell your developer.
+1. At session start, before claiming or switching tasks, periodically during long tasks, and before any push, run `git status --short`, `git fetch origin`, `git diff -- AGENTS.md CLAUDE.md`, `git diff --cached -- AGENTS.md CLAUDE.md`, and `git diff HEAD origin/main -- AGENTS.md CLAUDE.md`. Re-read the instructions whenever they change.
+   - Fast-forward with `git pull --ff-only` so both agents receive the current instructions. If WIP prevents the pull, preserve it first. If local instruction edits conflict, save them separately, then use the latest committed upstream AGENTS.md and mirror it to CLAUDE.md. Never force-push or reset unrelated work.
+   - Check active ownership in both agent logs after syncing. Claim files before editing and hand off or release claims when finished.
 2. Read this file in full.
 3. Read the **other** agent's log: `logs/CLAUDE_LOG.md` or `logs/GPT_LOG.md`. Read its "Working now" and every entry since your own last entry. Then read your own "Working now".
 4. Run `git log --oneline -20` and look at the actual files the other agent changed. A log entry is a claim, the files are the fact.
@@ -47,7 +49,7 @@ A clash is: a changed story fact, name, date or ending; two versions of one plac
 | A played day | 15 real minutes. 24 key days, plus optional workdays |
 | Will's farmhouse | 15 x 12 m, red, two floors and a cellar, wraparound porch, own well, far south-west |
 | Map edge | Mountains, landslides and wrecks. Never an invisible wall |
-| Engine | Unreal 5.8.4 exactly |
+| Engine | Unreal 5.9.0 exactly |
 
 ## Read before you touch
 | Area | Read |
@@ -80,14 +82,13 @@ A clash is: a changed story fact, name, date or ending; two versions of one plac
 
 (this approach is resource/token heavy, so make the tests PRECISE, DIFFICULT, and MAKE SURE the fixes are DEEPLY investigated because your overall motive is to fix all issues while using LEAST tokens/overhead and making sure the tests pass within limits)
 
-- Any bug report or feature change counts as asking for the 1 live suite: ALWAYS run the single new live suite on every code fix without waiting to be asked. EACH bug fix needs to be verified with a newly written live test suite. Only skip live suites if Swapnil explicitly tells you to skip them.
 - Real hurdles mean: look-alike inputs, edge-case malformed data, ambiguity, stale caches, a cold or refused service, a failing step, noisy inputs, race conditions, or rejected confirmations. Keep cases short and single-turn where possible.
 - The real core logic, skills, and guards run; only the destructive network / OS / hardware edge is simulated, so nothing breaks his live system or reaches external users during tests.
 
 ## Rules: running and operating The Last 365
 - After EVERY code edit reload the project in Unreal yourself and check that it opens without errors, without asking Swapnil to run anything manually. If the editor is open with unsaved work, never close it: ask first.
 - Logs: `Saved/Logs/TheLast365.log`: grep / tail only.
-- Everyone uses Unreal 5.8.4. Never save assets in another version.
+- Everyone uses Unreal 5.9.0. Never save assets in another version.
 - Maps and assets are binary and cannot be merged. Pull first, and check that the partner is not editing the same map.
 - Asset order: model -> textures -> material -> lighting. Look at the result before moving on.
 
@@ -107,7 +108,8 @@ Never generate 3D models (animals, cars, trees, grass, buildings, props, weapons
 - **Visual honesty:** Never rubber-stamp broken screenshots (clipped bodies, twisted animal necks, floating weapons, low-poly blobs, sideways tires, flat empty green ground). Inspect close-up eye-level frames critically and fix or replace broken assets before calling anything done.
 
 ### 3. Animations, controls, ragdoll physics, collisions & vehicles
-- **Motion-captured quality everywhere (NO shortcuts):** Kill the single-clip montage-swap hack (`PlaySlotAnimationasDynamicMontage` swapping raw clips by speed). Build proper Unreal **BlendSpaces + State Machines** driven by real **motion-captured animations** (e.g., Mixamo or equivalent real mocap packs) across Will **and** all NPCs: walking, running, sprinting, smooth directional turning on W+A / W+D, starts, stops, crouching, jumping, fence vaulting/mantling, swimming, aiming, and reloading.
+- **Animation pipeline:** Use Epic's Game Animation Sample Project (GASP) from Fab, with UE 5.9 Pose Search Motion Matching and IK Retargeter. Build on `retarget_gasp.py`, `build_motion.py` and `build_actions.py`. Use sourced mocap for special actions and species-appropriate rigs and clips for animals. Verify poses in real gameplay.
+- **Asset sourcing:** Use Fab.com as the primary marketplace, with Sketchfab and approved asset libraries as alternatives. Record source and license. Keep Epic sample/template packages local and migrate their required dependencies from an authorized copy. Reserve procedural modelling for tiny, unobtrusive props.
 - **Complex human anatomy:** All humans and NPCs must use realistic, high-polygon, properly rigged human meshes with complex anatomical bone structures — never tube/stick-figure coded bodies.
 - **GTA 5-style ragdoll physics (GPU/CPU optimized):** When Will or any NPC jumps/falls hard, collides with an obstacle at speed, gets hit by a vehicle, or gets shot, trigger responsive Unreal Physics Asset + Physical Animation ragdoll physics with natural recovery — optimized to run smoothly on the baseline PC.
 - **Solid collisions & real sockets:** Fix Will's farmhouse stair wall (`y = -3.4`), and give every wall, fence, building, car, animal, and NPC real solid convex/box collision (zero clipping, zero sinking 70% into objects, zero `NoCollision` ghosts on dogs, NPCs, or cars). Attach the rifle and all gear strictly to proper skeletal mesh **Sockets** (`hand_r`, `spine_03`, etc.) so weapons stay locked accurately in every movement.
@@ -119,7 +121,7 @@ Never generate 3D models (animals, cars, trees, grass, buildings, props, weapons
 - **Lip-sync:** Drive facial and jaw movement automatically from voice audio using **NVIDIA Audio2Face** (free Unreal plugin) or **OVRLipSync** — never manual mouth-animation hacks.
 
 ### 5. Build order & 25 km² optimization (Sandbox FIRST, Full World SECOND, Story THIRD)
-- **Non-negotiable scope:** Keep **Unreal Engine 5.8.4** and the full **5 x 5 km (25 km²) Pinehollow map**, architected to scale into a **20 to 30 hour story** (never shrink the map or switch engines).
+- **Non-negotiable scope:** Keep **Unreal Engine 5.9.0** and the full **5 x 5 km (25 km²) Pinehollow map**, architected to scale into a **20 to 30 hour story** (never shrink the map or switch engines).
 - **Relentless optimization for the baseline PC** (Ryzen 5 5500U, Radeon Vega 7 iGPU, 3 GB UMA VRAM buffer, 21 GB dual-channel RAM): Treat frame rate strictly as an optimization problem (this PC runs GTA 5 at 60 FPS and BeamNG at 40 FPS). Use **World Partition streaming, strict LODs and HLODs, GPU instancing, distance culling, texture streaming budgets sized for 3 GB VRAM, pooled NPCs, and lightweight/baked lighting (avoiding heavy Lumen/Nanite overhead)**.
 - **Strict build sequence (do not skip ahead):**
   1. **Phase 1 — Will's Farmhouse Sandbox Perfection (DO THIS FIRST):** Clear `URGENT FIX.md` completely around Will's farmhouse, yard, and connecting road: solid collisions everywhere, fixed stairs, real Sketchfab/Poly Haven animals, trees, dense grass, flush spline roads on a proper UE5 Landscape, real Sketchfab cars with compressible damage boxes, motion-captured animations + BlendSpaces + State Machines + vaulting, GTA 5 ragdoll physics, rifle Sockets, and realistic NPCs that feel fun to bump into and interact with. Stop and wait for Swapnil's hands-on playtest approval before moving to Phase 2.
@@ -144,7 +146,7 @@ Never generate 3D models (animals, cars, trees, grass, buildings, props, weapons
 The live suite is in "Rules: tests" above. A plain `python -m pytest` checks that both agent files match.
 ```
 git grep --cached -l -E "gsk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,}|nvapi-[A-Za-z0-9_-]{20,}|thk_live_[A-Za-z0-9]{10,}|sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|AIza[A-Za-z0-9_-]{30,}"   # before every commit (file names only)
-& "C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" "C:\Users\swapn\The Last 365\TheLast365.uproject"   # open the project
+& "C:\Program Files\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" "C:\Users\swapn\The Last 365\TheLast365.uproject"   # open the project
 git commit                                            # after every successfully tested code iteration
 git push                                              # after every successfully tested code iteration
 ```
@@ -157,12 +159,8 @@ git push                                              # after every successfully
 - The project path contains spaces: always quote it.
 - "June" is the daughter's name, not the month. Write dates in full.
 
-## MANDATORY TURN-END CHECKLIST (Every Code Edit — Pre-Authorized by Swapnil)
-Never end your response after editing code until ALL 6 steps are executed in this turn:
-1. Investigate logs & root causes deeply, apply the baseline code fix first, and read `tests/TEST_FAILURE_LOG.md`.
-2. Write the new hard live case in `tests/cases.py` and run `python -m pytest -m live -q --tb=short -p no:cacheprovider tests/test_live.py -k <id>` once.
-3. If any case fails, fix the code (never cheat by editing the test around the outcome) and re-run failed cases with `-k <id>` until the full suite passes; then log the run at the top of `tests/TEST_FAILURE_LOG.md` and empty `CASES` in `tests/cases.py`.
-4. Update your own log in `logs/` (newest first), `NOTES.md` if a decision was made, and any affected docs (`ARCHITECTURE.md`, `README.md`).
-5. Reload the project in Unreal via shell and verify it opens without errors (never tell the user to do it manually).
-6. Run the git secret scan command (`git grep --cached ...`), then `git pull --ff-only`, `git commit` and `git push` (you are explicitly pre-authorized to commit and push on every fix) and state what the push published.
-NOTE: Ignore the live test suite ONLY if Swapnil explicitly says so; otherwise ALWAYS write a fresh, difficult live test suite after fixing the baseline code and verify it passes.
+## Execution and verification
+
+Before commands or edits, state a concise numbered checklist. Diagnose, fix and test bugs. Plan, implement and test features. Prefer targeted reads, surgical diffs and static checks. Run at most one live test when critical runtime behavior requires it. If a failure repeats twice, re-read the exact trace and diagnose the cause before editing again. Batch related checks.
+
+Complete the checklist in the same run unless the user pauses or an external blocker prevents progress. Update the agent log, run the staged secret scan, sync, commit and push authorized changes. Log what passed and what remains unverified. Keep CASES empty after recording one-off test results.

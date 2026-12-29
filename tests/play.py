@@ -112,9 +112,9 @@ def swim():
     check(get(w, "Gait") == 7 and flat(a, w.get_actor_location()) > 180, "swims forward", round(flat(a, w.get_actor_location())), "cm, gait", get(w, "Gait"))
     picture("swim")
     yield 0.5
-    put(w, Dive=-320.0)
+    put(w, Dive=-530.0)
     yield 3
-    check(get(w, "Under") and w.get_actor_location().z < LAKE - 200, "dives, eyes under water", get(w, "Under"), round(w.get_actor_location().z - LAKE))
+    check(get(w, "Swimming") and get(w, "Under") and w.get_actor_location().z < LAKE - 450, "dives, eyes under water", get(w, "Under"), round(w.get_actor_location().z - LAKE))
     picture("under")
     yield 0.5
     put(w, Dive=0.0)
@@ -144,13 +144,21 @@ def body():
     yield 0.5
     for speed, gait in ((165, 1), (380, 2), (570, 3)):
         put_will(-300, 318.6)
-        w.character_movement.set_editor_property("max_walk_speed", speed)
+        put(w.character_movement, max_walk_speed=speed)
         put(w, Held=True)
-        yield from steer(V(3000000, -31860, 0), 1.6)
+        # Gait alone passed even when a continuing idle won the sprint search.
+        feet = []
+        for _ in range(10):
+            yield from steer(V(3000000, -31860, 0), .16)
+            feet.append(w.mesh.get_socket_location("Bip01-L-Foot").z - w.mesh.get_socket_location("Bip01-Pelvis").z)
+        if gait >= 2:
+            lift = max(feet[3:]) - min(feet[3:])
+            check(lift > 8, "running foot travel relative to pelvis, cm", round(lift, 1))
         check(get(w, "Gait") == gait, "speed", speed, "gait", get(w, "Gait"), "runs at", round(get(w, "Speed")))
         if gait == 3:
             picture("sprint")
             yield from steer(V(3000000, -31860, 0), .3)
+    put(w, Held=False)  # Return speed control to Keys before the fall and recovery.
     a = ground(-203600, 208050)
     w.set_actor_location(V(-203600, 208050, a + 1600), False, True)
     yield 2.2
@@ -158,6 +166,64 @@ def body():
     picture("fall")
     yield 5
     check(not get(w, "Limp") and get(w, "Health") > 90, "and he comes round at home")
+    check(w.character_movement.max_walk_speed == 330, "jog restored after recovery", w.character_movement.max_walk_speed)
+
+
+def strikes():
+    w = will()
+    put_will(-300, 318.6)
+    yield 1.8
+    g = get(w, 'Gun')
+    check(not get(w, 'HasRifle') and (not g.is_visible()), 'unarmed start', g.is_visible())
+    picture('unarmed')
+    w.call_method('Fire', ())
+    check(get(w, 'Next') == 0, 'fire blocked', get(w, 'Next'))
+    put(w, Held=True, HasRifle=True, Aiming=True)
+    w.call_method('Sling', ())
+    yield 0.6
+    check(g.is_visible() and str(g.get_attach_socket_name()) == 'Bip01-R-Hand', 'unlock', g.get_attach_socket_name())
+    put(w, HasRifle=False, Aiming=False)
+    w.call_method('Sling', ())
+    yield 0.7
+    check(not g.is_visible(), 'unarmed again')
+    # Keep the target still at the contact frame. Its collision surface is closer than its origin.
+    p = next((x for x in near(25000) if get(x, 'Mode') != 3))
+    put(w, BufferedUntil=G.get_time_seconds(world()) + 0.2)
+    w.call_method('Keys', (0.016,))
+    check(get(w, 'StrikeAt') > 0, 'windup', get(w, 'StrikeAt'), get(w, 'Combo'))
+    yield 0.33
+    picture('windup')
+    yield 0.21
+    a = w.get_actor_location()
+    f = w.get_actor_forward_vector()
+    p.set_actor_location(a + f * 105 - V(0, 0, 90), False, True)
+    w.call_method('Keys', (0.016,))
+    check(get(p, 'Mode') == 3 and (not get(p, 'Dead')), 'unarmed knockdown', get(p, 'Mode'), get(w, 'StrikeAt'))
+    while G.get_time_seconds(world()) < get(w, 'Next') - 0.12:
+        yield 0
+    put(w, BufferedUntil=G.get_time_seconds(world()) + 0.2)
+    put(w, Held=False)
+    yield 0.29
+    check(get(w, 'Combo') == 1, 'combo', get(w, 'Combo'))
+    picture('knockdown')
+    yield 0.6
+    yield 1.2
+    put_will(-300, 318.6)
+    put(w, Held=True)
+    yield 0.6
+    anim = get(w, 'MotionSource').get_anim_instance()
+    for speed, index in [(165, 5), (330, 9), (570, 13)]:
+        put(w.character_movement, max_walk_speed=speed)
+        yield from steer(V(999999, -31860, 0), 1.0)
+        seen = set()
+        for _ in range(25):
+            w.add_movement_input(V(-1, 0, 0), 1.0, False)
+            yield 0
+            seen.add(get(anim, 'MotionIndex'))
+        check(index in seen, 'reversal', speed, sorted(seen))
+        check(not seen & {5, 9, 13} - {index}, 'no cross-gait pivot', speed, sorted(seen))
+        yield 0.65
+    put(w, Held=False)
 
 
 def people():
@@ -173,8 +239,11 @@ def people():
     q = p.get_actor_location()
     w.set_actor_location(V(q.x + 600, q.y, q.z + 100), False, True)
     yield 0.5
-    put(w, Aiming=True)
+    gun = get(w, "Gun")
+    check(not get(w, "HasRifle") and not gun.is_visible(), "Phil starts unarmed")
+    put(w, HasRifle=True, Aiming=True)
     w.call_method("Sling")
+    check(gun.is_visible() and gun.get_attach_parent() == w.mesh and str(gun.get_attach_socket_name()) == "Bip01-R-Hand", "rifle follows the right hand")
     for _ in range(12):
         look_at(p)
         yield 0.2
@@ -201,7 +270,7 @@ def people():
     one("BP_People").call_method("Shot", (a, V(-1, 0, 0), 5000.0))
     yield 1
     check(get(v, "Mode") == 3 and get(v, "Dead"), "a shot kills")
-    put(w, Aiming=False)
+    put(w, HasRifle=False, Aiming=False)
     w.call_method("Sling")
     one("BP_Clock").call_method("SkipTo", (364, 12.5))
     yield 5
@@ -248,7 +317,7 @@ def animals():
     a = next(x for x in A if get(x, "Kind") == 7)
     s = a.get_actor_location()
     put(w, Held=True)
-    w.character_movement.set_editor_property("max_walk_speed", 570)
+    put(w.character_movement, max_walk_speed=570)
     w.set_actor_location(V(s.x + 2300, s.y, ground(s.x + 2300, s.y) + 100), False, True)
     yield 1.5
     s = a.get_actor_location()
