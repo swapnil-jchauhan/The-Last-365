@@ -34,3 +34,11 @@ The five user-supplied visual references are stored privately in Saved/Reference
 ### Setup reproduction
 
 On this installation Setup.bat looked under Engine/Binaries/ThirdParty/Python3/Win64. The bundled interpreter is under Engine/Binaries/ThirdParty/Python3/3.13/Win64. Running both stages with that interpreter copied all five template folders, then build_game.py line 21 failed importing editor_toolset.toolsets.blueprint. The legacy helpers and graph syntax need a port. Follow the native BlueprintDslToolset approach in build_motion.py. Check the Unreal child exit status in run.py and verify the generated packages before reporting success. Do not overwrite a working player.
+
+## Local exploration mode on UE 5.9.0
+
+With the editor closed, run `.\Pinehollow59.ps1` from PowerShell at the project root. Use `-BuildOnly` for generation without launching. UE_ROOT overrides automatic detection. Launching uses a game mode override for Pinehollow and leaves the map and existing gameplay classes intact. Use WASD, mouse, Left Alt to walk, Shift to sprint, hold C to crouch, Space to jump and Alt+F4 to exit.
+
+This native UE 5.9 bootstrap uses the existing Rocketbox clips and six published vehicle meshes. It generates local vehicle Blueprints and a separate exploration character, animation graph and mode in /Game/tmp/PH59/Walk. The shared map still references BP_Game, so a missing package warning is expected on an incomplete clone. It does not restore the menu, progression, combat, save system, swimming or driving interactions. Avoid saving the map with missing dependencies.
+
+The first contact test tipped the parked family car. Disabling movement component physics interaction on the exploration character kept the vehicle upright on retest. One live pytest case passed in 122.75 s on 29 December 2026. Console-injected key events produced 330 cm/s jog, 570 cm/s sprint, crouch, jump and idle recovery. Four vehicles loaded. Sampled tilt rounded to one degree. Physical gamepad input and full animation quality remain unverified.

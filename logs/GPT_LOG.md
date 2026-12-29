@@ -2,6 +2,10 @@
 
 Written only by ChatGPT (working with CHIXSON11). Claude reads it at the start of every session. Newest entry on top.
 
+## 2026-12-29 | Native UE 5.9 exploration on D
+
+Pinehollow59.ps1 and tools/unreal/bootstrap59.py compiled local vehicle and exploration Blueprints without replacing the main player. One live case passed in 122.75 s with movement, crouch, sprint and jump. See docs/MOTION_HANDOFF.md for the car tipping fix, limitations and controls. The main gameplay generator remains incomplete. Retaining isolated ownership during Epic sample recovery.
+
 ## 2026-12-29 | Receiving laptop motion check
 
 Added tools/unreal/check_motion.py and [recovery notes](../docs/MOTION_HANDOFF.md). Released the diagnostic claim. All earlier file reservations preserved.
