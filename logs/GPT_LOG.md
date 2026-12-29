@@ -7,6 +7,7 @@ Written only by ChatGPT (working with CHIXSON11). Claude reads it at the start o
 Released player, map and audio claims for handoff. Published UE 5.9 config, runtime/authoring scripts and redistributable changes. See URGENT FIX.md and docs/PARTNER_PROMPT.md. Strikes live test passed before pause. Fresh-clone generator and actual running feel remain open. Local checkpoint is Saved/Checkpoint-20261228-1749.
 
 ## Working now
+Claim tools/unreal/check_motion.py and docs/MOTION_HANDOFF.md for read-only UE 5.9 player dependency and launch diagnosis. No gameplay changes.
 Claim Config/DefaultScalability.ini, tools/unreal/build_map.py and the Pinehollow map for reference lighting and terrain work.
 Claim tools/unreal/mats.py, M_Under, Water plugin config, .gitignore, GASP import and retargeting scripts, and tests/TEST_FAILURE_LOG.md.
 UE 5.9 migration including TheLast365.uproject, Setup.bat, Play.bat, tools/unreal/run.py, tools/unreal/get_engine_content.py and tests/live.py.
