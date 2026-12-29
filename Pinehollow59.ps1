@@ -1,6 +1,6 @@
 # Local exploration only. Keep the shared project's normal game mode unchanged.
 [CmdletBinding()]
-param([string]$Engine = $env:UE_ROOT, [switch]$BuildOnly)
+param([string]$Engine = $env:UE_ROOT, [switch]$BuildOnly, [switch]$Motion)
 $ErrorActionPreference = 'Stop'
 if (!$Engine) {
     $Engine = @('D:\UnrealEngine5\UE_5.9', 'C:\Program Files\Epic Games\UE_5.9') |
@@ -29,16 +29,23 @@ if ($missing.Count) {
 }
 $required = 'tmp/PH59/Walk/BP_Explore','tmp/PH59/Walk/BP_Explorer','tmp/PH59/Walk/ABP_Explore',
     'Pinehollow/Cars/BP_family','Pinehollow/Cars/BP_pickup','Pinehollow/Cars/BP_sedan','Pinehollow/Cars/BP_utility'
+$mode = 'Walk'
+$flags = @()
+if ($Motion) {
+    $mode = 'Motion'
+    $required += 'tmp/PH59/Motion/BP_Explorer','tmp/PH59/Motion/BP_Explore'
+    $flags += '-PHMotion'
+}
 function Get-MissingExplorePackage {
     $required | Where-Object { !(Test-Path "$content\$_.uasset") }
 }
 if ((Get-MissingExplorePackage) -or $BuildOnly) {
     $script = "$PSScriptRoot/tools/unreal/bootstrap59.py".Replace('\','/')
-    & $editor $project /Engine/Maps/Entry "-ExecutePythonScript=$script" -unattended -nosound -nullrhi -NoLiveCoding
+    & $editor $project /Engine/Maps/Entry "-ExecutePythonScript=$script" -unattended -nosound -nullrhi -NoLiveCoding @flags
     if ($LASTEXITCODE -or (Get-MissingExplorePackage)) { throw 'Exploration generation failed. See Saved\Logs.' }
 }
 if (!$BuildOnly) {
     Write-Host 'Pinehollow exploration mode. WASD to move, mouse to look, Space to jump, Alt+F4 to exit.'
-    & $editor $project '/Game/Pinehollow/Maps/Pinehollow?game=/Game/tmp/PH59/Walk/BP_Explore.BP_Explore_C' -game -windowed -ResX=1280 -ResY=720 -NoLiveCoding
+    & $editor $project "/Game/Pinehollow/Maps/Pinehollow?game=/Game/tmp/PH59/$mode/BP_Explore.BP_Explore_C" -game -windowed -ResX=1280 -ResY=720 -NoLiveCoding
     exit $LASTEXITCODE
 }

@@ -190,7 +190,63 @@ def sandbox():
     finish(mode)
 
 
+def motion_player():
+    """Bind the generated motion graphs to a new exploration pawn only."""
+    folder = "/Game/tmp/PH59/Motion"
+    if A.does_asset_exist(folder + "/BP_Explore"):
+        return
+    base = GAME + "/Motion/"
+    source = A.load_asset("/Game/Characters/UEFN_Mannequin/Meshes/SKM_UEFN_Mannequin")
+    locomotion = A.load_asset(base + "ABP_PH_Locomotion")
+    transfer = A.load_asset(base + "ABP_PH_Retarget")
+    jump = A.load_asset(base + "PH_MM_Jump")
+    land = A.load_asset(base + "PH_MM_Land")
+    if not all((source, locomotion, transfer, jump, land)):
+        raise RuntimeError("Missing motion assets. See docs/MOTION_HANDOFF.md")
+    player = copy("/Game/tmp/PH59/Walk/BP_Explorer", folder + "/BP_Explorer")
+    root = SUB.k2_gather_subobject_data_for_blueprint(player)[0]
+    handle, reason = SUB.add_new_subobject(unreal.AddNewSubobjectParams(
+        parent_handle=root, new_class=unreal.SkeletalMeshComponent, blueprint_context=player))
+    if not SUB.rename_subobject(handle, "MotionSource"):
+        raise RuntimeError(str(reason))
+    for name in ("JumpClip", "LandClip"):
+        B.add_object_variable(player, name, unreal.AnimSequenceBase.static_class())
+    B.compile_blueprint(player)
+    hidden = parts(player)["MotionSource"]
+    put(hidden, skeletal_mesh_asset=source, anim_class=locomotion.generated_class(),
+        animation_mode=unreal.AnimationMode.ANIMATION_BLUEPRINT,
+        relative_location=unreal.Vector(0, 0, 0), relative_rotation=unreal.Rotator(yaw=-90),
+        hidden_in_game=True, cast_shadow=False,
+        visibility_based_anim_tick_option=unreal.VisibilityBasedAnimTickOption.ALWAYS_TICK_POSE_AND_REFRESH_BONES)
+    hidden.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    B.compile_blueprint(player)
+    # Native writes upsert these events, keeping the base template input graph.
+    events = """(event `self.ReceiveBeginPlay`
+      (`SceneComponent.K2_AttachToComponent` (`self.Mesh`) (`self.MotionSource`) "None" "KeepWorld" "KeepWorld" "KeepWorld" false))
+    (event `self.OnJumped`
+      (`AnimInstance.PlaySlotAnimationAsDynamicMontage` (`SkeletalMeshComponent.GetAnimInstance` (`self.Mesh`)) (`self.JumpClip`) "DefaultSlot" 0.1 0.14 1.0 1 -1.0 0.0))
+    (event `self.OnLanded`
+      (params (Hit))
+      (`AnimInstance.PlaySlotAnimationAsDynamicMontage` (`SkeletalMeshComponent.GetAnimInstance` (`self.Mesh`)) (`self.LandClip`) "DefaultSlot" 0.1 0.14 1.0 1 -1.0 0.0))"""
+    writer = unreal.get_default_object(unreal.BlueprintDslToolset)
+    result = writer.call_method("Write", (player.get_path_name(), events, "EventGraph"))
+    if result.get_editor_property("entry_fallbacks"):
+        raise RuntimeError(str(result))
+    B.compile_blueprint(player)
+    d = cdo(player)
+    put(d, JumpClip=jump, LandClip=land)
+    d.mesh.modify()
+    put(d.mesh, anim_class=transfer.generated_class())
+    finish(player)
+    mode = copy("/Game/tmp/PH59/Walk/BP_Explore", folder + "/BP_Explore")
+    put(cdo(mode), default_pawn_class=player.generated_class())
+    finish(mode)
+
+
+
 if __name__ == "__main__":
     step_cars()
     sandbox()
+    if "-PHMotion" in unreal.SystemLibrary.get_command_line():
+        motion_player()
     unreal.log("PH59 COMPLETE")

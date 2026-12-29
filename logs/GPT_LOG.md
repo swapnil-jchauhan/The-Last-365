@@ -2,6 +2,10 @@
 
 Written only by ChatGPT (working with CHIXSON11). Claude reads it at the start of every session. Newest entry on top.
 
+## 2026-12-29 | Licensed animation recovery on D
+
+Released the isolated bootstrap claim. Pinehollow59.ps1 and tools/unreal/bootstrap59.py now support an optional motion preview. See docs/MOTION_HANDOFF.md for test evidence and setup limitations. Epic sample dependencies, 14 retargeted clips and 17 Pose Search databases are local. Warm jog and sprint showed motion, but indexing skipped searches. Keep exploration as default. Still need the full BP_Will and BP_Control migration, BP_Game, driving input, build_actions and physical input validation. No other claims changed.
+
 ## 2026-12-29 | Native UE 5.9 exploration on D
 
 Pinehollow59.ps1 and tools/unreal/bootstrap59.py compiled local vehicle and exploration Blueprints without replacing the main player. One live case passed in 122.75 s with movement, crouch, sprint and jump. See docs/MOTION_HANDOFF.md for the car tipping fix, limitations and controls. The main gameplay generator remains incomplete. Retaining isolated ownership during Epic sample recovery.
@@ -19,7 +23,6 @@ Setup.bat missed the versioned Python directory. Running its steps with UE's Pyt
 Released player, map and audio claims for handoff. Published UE 5.9 config, runtime/authoring scripts and redistributable changes. See URGENT FIX.md and docs/PARTNER_PROMPT.md. Strikes live test passed before pause. Fresh-clone generator and actual running feel remain open. Local checkpoint is Saved/Checkpoint-20261228-1749.
 
 ## Working now
-Claim tools/unreal/bootstrap59.py, Pinehollow59.ps1, docs/MOTION_HANDOFF.md and local missing Cars BPs and /Game/tmp/PH59 for isolated UE 5.9 migration. Preserve previous claims and existing assets.
 Claim Config/DefaultScalability.ini, tools/unreal/build_map.py and the Pinehollow map for reference lighting and terrain work.
 Claim tools/unreal/mats.py, M_Under, Water plugin config, .gitignore, GASP import and retargeting scripts, and tests/TEST_FAILURE_LOG.md.
 UE 5.9 migration including TheLast365.uproject, Setup.bat, Play.bat, tools/unreal/run.py, tools/unreal/get_engine_content.py and tests/live.py.
