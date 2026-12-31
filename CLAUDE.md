@@ -3,7 +3,7 @@
 YOU MUST FOLLOW ALL THE RULES LISTED HERE IN THIS FILE AND NEVER OVERLOOK THEM (unless user TELLS you to skip a part) [DO THE TEST SUITE RULES ALWAYS, EXACTLY AS DESCRIBED BELOW, unless user says otherwise.]
 
 A realistic, story-driven, third-person open-world game for Windows PC, built in Unreal Engine 5.9.0 with Blender for assets. Flow: prologue -> one year of preparation (24 key days) -> Day 365 -> open world -> one of three endings decided by the player's choices. No Firebase, no Android.
-Two developers build it, each with their own AI agent: **Swapnil with Claude**, and **CHIXSON11 with ChatGPT**. The agents never see each other's chats. This repository is the only thing they share.
+Log ownership follows the developer, regardless of which AI they use. Swapnil's agent writes `logs/Swapnil_LOG.md`. Ayan's agent writes `logs/Aayan.LOG.md`. The old model-specific logs are archived.
 **`CLAUDE.md` and `AGENTS.md` are the same file, word for word.** Claude reads `CLAUDE.md`, ChatGPT reads `AGENTS.md`. Whoever changes one copies it over the other in the same commit. "You" below means whichever agent is reading.
 The code is the truth. `ARCHITECTURE.md` is the current reference; `logs/` is who changed what; `NOTES.md` is shared decisions and settled clashes; `README.md` is for users; `docs/STORYLINE.md` is the story.
 
@@ -13,11 +13,13 @@ Do these in order. Do not write, model, build or answer "done" before all of the
    - Fast-forward with `git pull --ff-only` so both agents receive the current instructions. If WIP prevents the pull, preserve it first. If local instruction edits conflict, save them separately, then use the latest committed upstream AGENTS.md and mirror it to CLAUDE.md. Never force-push or reset unrelated work.
    - Check active ownership in both agent logs after syncing. Claim files before editing and hand off or release claims when finished.
 2. Read this file in full.
-3. Read the **other** agent's log: `logs/CLAUDE_LOG.md` or `logs/GPT_LOG.md`. Read its "Working now" and every entry since your own last entry. Then read your own "Working now".
-4. Run `git log --oneline -20` and look at the actual files the other agent changed. A log entry is a claim, the files are the fact.
-5. Read the sections of `docs/STORYLINE.md` that your task touches. For maps, also read "Pinehollow" and "Why nobody can leave".
-6. Compare. Does anything the other agent did clash with the storyline, the canon below, the map, or your task? If yes, follow "When something clashes" first.
-7. Write your task under "Working now" in **your own** log, with the files you will touch, then commit and push that line. This is how the other agent knows to stay out.
+3. Catch up from the two developer logs only. Read active claims and everything in the partner's log after your last receipt, or the entire log on first read. Skip code, commit history, diffs of implementation files and tests for catch-up. Inspect only the files needed for your assigned work afterward.
+4. Immediately after reading new entries, append the exact receipt below at the bottom of the partner's log, then commit and push it. This is the only edit allowed in the partner's log. Leave empty and already acknowledged logs alone. A receipt records reading only. Never acknowledge your own work or mark your own log done.
+   - Swapnil's agent appends `## **Read by Swapnil's agent**` to `logs/Aayan.LOG.md`.
+   - Ayan's agent appends `## **Read by Ayan's agent**` to `logs/Swapnil_LOG.md`.
+   - If the log changed during sync, read the newly arrived entries before placing the receipt at the bottom. Preserve all entries and prior receipts. Receipt-only pushes need no reciprocal entry.
+5. Before editing, append a dated **Working now** claim to your own log listing the task and files. Push it, sync again and check for overlap. The latest claim or release for each file determines ownership even across receipts. If claims overlap, follow the clash rules before editing.
+6. For assigned story or map work, read the relevant sections of `docs/STORYLINE.md`, including Pinehollow and Why nobody can leave for maps.
 
 ## When something clashes
 A clash is: a changed story fact, name, date or ending; two versions of one place, character or system; the same map or asset edited by both; a removed or renamed thing the other side uses; different units, scale or engine version.
@@ -28,7 +30,7 @@ A clash is: a changed story fact, name, date or ending; two versions of one plac
 5. When it is settled, move it to "Settled" in `NOTES.md` with the date and who decided.
 
 ## Rules: working side by side
-- **Your own log, every time.** Claude writes only in `logs/CLAUDE_LOG.md`, ChatGPT only in `logs/GPT_LOG.md`. Newest on top. Every push has an entry: what changed, which files, why, what is untested, and what the other agent must know.
+- **Mandatory session record.** Append to your developer's log throughout the session and with each work push. Include all changes, affected files, reasons, checks and results, open issues, next steps and released claims. Continue below the latest receipt. Only the other developer's agent closes an unread batch by acknowledging it. Preserve the history.
 - **The storyline is binding for both.** Neither agent adds, removes or changes a character, date, rule, mission or ending on its own. New ideas go to the developer first, then into `docs/STORYLINE.md`, then into the game.
 - **The base map is built once.** `tools/blender/` generates Pinehollow and `tools/blender/layout.py` decides where everything is. Build on top of it, in your own sublevels and folders. Never make a second town or a second copy of a place.
 - **Maps and assets cannot be merged.** A `.umap`, `.uasset` or `.blend` named under the other agent's "Working now" is off limits. Prefer a new sublevel over editing a shared one.
@@ -62,7 +64,7 @@ A clash is: a changed story fact, name, date or ending; two versions of one plac
 | Safety & durable facts | ARCHITECTURE.md "Durable facts" |
 | Open problems | ARCHITECTURE.md "Known soft spots and open items" |
 | Past test runs | `tests/TEST_FAILURE_LOG.md` |
-| What the other agent did | `logs/CLAUDE_LOG.md`, `logs/GPT_LOG.md` |
+| What the other developer changed | Unread entries in the partner's developer log above |
 | Shared decisions and clashes | `NOTES.md` |
 
 ## Rules: safety and owner
@@ -138,7 +140,7 @@ Never generate 3D models (animals, cars, trees, grass, buildings, props, weapons
 - No adverts and no in-app purchases.
 - No invented actions or claims. His own words are the task.
 - Smart behaviour from structure or the model, NEVER brittle keyword gates.
-- Docs current in the same change: your own log (newest first), `NOTES.md` when a shared decision is made, `README.md`, `ARCHITECTURE.md`. Edit CLAUDE.md and AGENTS.md only when a rule here changes, and always both.
+- Docs current in the same change: your own developer log (append only), `NOTES.md` when a shared decision is made, `README.md`, `ARCHITECTURE.md`. Edit CLAUDE.md and AGENTS.md only when a rule here changes, and always both.
 - No code is locked: deeply investigate root causes. Core logic and parameters may change whenever it makes The Last 365 faster, better, more accurate or more reliable; no logged failure is needed first.
 - New capability = its files under `Content/` or `Config/`, a LIVE CASE FIRST in `tests/cases.py`, docs.
 
